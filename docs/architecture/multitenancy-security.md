@@ -21,8 +21,8 @@ Actores y matriz RBAC: [actors-and-permissions](../business/actors-and-permissio
 
 ## Aislamiento en la sincronización
 
-- PowerSync replica con un rol de replicación que **no** pasa por RLS. Ahí el aislamiento depende de las reglas de sync parametrizadas con claims firmados del JWT (`tenant_id`, `branch_ids`, `device_id`).
-- Las reglas de sync se versionan en `packages/sync`. Un test de integración verifica que un dispositivo del tenant A nunca recibe filas del tenant B ni de sucursales no asignadas.
+- PowerSync replica con un rol de replicación que **no** pasa por RLS. Ahí el aislamiento depende de los Sync Streams parametrizados con claims firmados del JWT (`tenant_id`, `branch_ids`, `device_id`).
+- Los Sync Streams se versionan en `packages/sync`. Un test de integración verifica que un dispositivo del tenant A nunca recibe filas del tenant B ni de sucursales no asignadas.
 - La API emite el token de PowerSync con vida corta; se renueva mientras haya conexión.
 
 ## Autenticación
@@ -43,7 +43,7 @@ Actores y matriz RBAC: [actors-and-permissions](../business/actors-and-permissio
 
 - Sin conexión, la app sigue operando con la última sesión válida del dispositivo. Los comandos se firman con el actor local y se validan al subir.
 - Al reconectar se renueva la sesión antes de subir. Si el usuario o el dispositivo fueron revocados, los comandos pendientes se rechazan y quedan para revisión del MGR.
-- Tiempo máximo offline antes de exigir reautenticación: [TBD: OQ-007](../roadmap/open-questions.md#oq-007).
+- Tiempo máximo offline antes de exigir reautenticación: 72 horas [Supuesto: OQ-007](../roadmap/open-questions.md#oq-007).
 
 ## PIN de operario
 

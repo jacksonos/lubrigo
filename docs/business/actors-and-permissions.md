@@ -16,7 +16,7 @@ summary: "Actores, dispositivos y matriz RBAC por capacidad: dueño, encargado, 
 | OWN | Dueño / admin del tenant | Todas las sucursales del tenant | Email + contraseña | Móvil, PC |
 | MGR | Encargado de sucursal | Sus sucursales asignadas | Email + contraseña | Tablet, PC |
 | CSH | Cajero / recepcionista | Su sucursal | Email + contraseña | PC o tablet de mostrador (terminal) |
-| OPR | Operario (técnico o lavador) | Su sucursal | PIN en dispositivo compartido o cuenta propia [TBD: OQ-001](../roadmap/open-questions.md#oq-001) | Móvil propio o tablet compartida |
+| OPR | Operario (técnico o lavador) | Su sucursal | PIN en tablet compartida; cuenta propia opcional [Supuesto: OQ-001](../roadmap/open-questions.md#oq-001) | Móvil propio o tablet compartida |
 | CUS | Cliente final | Solo su OS | Token de seguimiento, sin cuenta | Móvil |
 | PLT | Operador de plataforma | Tenants y planes | Cuenta interna | PC |
 
@@ -36,13 +36,13 @@ summary: "Actores, dispositivos y matriz RBAC por capacidad: dueño, encargado, 
 | Gestionar usuarios y roles | ✔ | ◐¹ | | | | |
 | Gestionar colaboradores y PIN | ✔ | ✔ | | | | |
 | Editar catálogo y precios | ✔ | ◐² | | | | |
-| Buscar y registrar clientes y vehículos | ✔ | ✔ | ✔ | ◐³ | | |
-| Check-in y crear OS | ✔ | ✔ | ✔ | ◐³ | | |
+| Buscar y registrar clientes y vehículos | ✔ | ✔ | ✔ | | | |
+| Check-in y crear OS | ✔ | ✔ | ✔ | | | |
 | Asignar bahía y operario | ✔ | ✔ | ✔ | ◐⁴ | | |
 | Avanzar estado de OS, registrar consumo y fotos | ✔ | ✔ | ✔ | ✔ | | |
 | Proponer adicionales | ✔ | ✔ | ✔ | ✔ | | |
 | Aprobar adicionales | | | ◐⁵ | | ✔ | |
-| Control de calidad | [TBD: OQ-016](../roadmap/open-questions.md#oq-016) | | | | | |
+| Control de calidad ([Supuesto: OQ-016](../roadmap/open-questions.md#oq-016)) | ✔ | ✔ | ✔ | ✔ | | |
 | Cancelar OS | ✔ | ✔ | | | | |
 | Ver tablero y modo TV | ✔ | ✔ | ✔ | ✔ | | |
 | Ver seguimiento de su OS | | | | | ✔ | |
@@ -65,7 +65,7 @@ summary: "Actores, dispositivos y matriz RBAC por capacidad: dueño, encargado, 
 Notas:
 1. MGR gestiona solo CSH y OPR de sus sucursales; no puede crear OWN ni MGR ([RN-040](./business-rules.md#rn-040)).
 2. Solo si OWN lo habilita para la sucursal.
-3. Solo si OPR opera la recepción; depende de [OQ-001](../roadmap/open-questions.md#oq-001).
+3. (Sin uso) En el MVP el operario no hace recepción [Supuesto: OQ-001](../roadmap/open-questions.md#oq-001).
 4. OPR solo puede tomar una OS libre para sí mismo.
 5. CSH registra una aprobación presencial o telefónica del cliente ([RN-014](./business-rules.md#rn-014)).
 6. Hasta el umbral sin aprobación ([RN-019](./business-rules.md#rn-019)).

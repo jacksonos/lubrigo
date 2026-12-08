@@ -52,7 +52,7 @@ sequenceDiagram
   API-->>A: Resultado por comando
 
   alt Comando rechazado
-    A->>LA: Guarda en rejected_commands para revisión del MGR
+    Note over A,LA: Llega por el stream del dispositivo y la proyección se revierte en el checkpoint
   end
   A->>LA: Marca el lote como subido
 

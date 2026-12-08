@@ -23,29 +23,35 @@ Decisiones base: [ADR-001](./adr/ADR-001-local-first-powersync.md) (motor) y [AD
 
 ## Camino de lectura
 
-1. Postgres es la fuente de verdad. PowerSync replica los cambios a buckets.
-2. Buckets (reglas de sync con parámetros del JWT):
-   - `tenant:{tenantId}`: catálogo, clientes, vehículos, colaboradores, configuración.
-   - `branch:{branchId}`: OS abiertas y de los últimos N días, sesiones de caja, series del terminal, stock de la sucursal.
-3. El dispositivo recibe solo los buckets de las sucursales de su sesión.
+1. Postgres es la fuente de verdad. PowerSync replica los cambios por **Sync Streams** (`edition: 3`; las *sync rules* están obsoletas), filtrados con claims del JWT (`auth.parameter('tenant_id')`, `IN auth.parameter('branch_ids')`).
+2. Streams:
+   - Del tenant: catálogo, clientes, vehículos, colaboradores, configuración.
+   - De la sucursal: OS abiertas y de los últimos 30 días ([Supuesto: OQ-007](../roadmap/open-questions.md#oq-007)), sesiones de caja, series del terminal, stock de la sucursal.
+   - Del dispositivo: sus filas de `command_log` (resultado de cada comando).
+3. El dispositivo recibe solo los datos de las sucursales de su sesión.
 4. Las consultas locales son reactivas: tablero y modo TV se actualizan sin polling.
-5. Fuera de los buckets (solo online): reportes ([M-14](../business/domain-modules.md#m-14)), historial antiguo, seguimiento público.
+5. Fuera de los streams (solo online): reportes ([M-14](../business/domain-modules.md#m-14)), historial antiguo, seguimiento público.
 
 ## Camino de escritura
 
 1. La acción del usuario genera un comando (esquema en `packages/domain`):
    `{ id: UUIDv7, type, version, payload, tenantId, branchId, deviceId, actorId, clientTs, deviceSeq }`.
-2. En **una** transacción local: se inserta el comando en la tabla `commands` y se aplica su proyección optimista sobre las tablas locales.
-3. El conector de subida envía a la API solo los comandos, en orden de `deviceSeq`. Las operaciones CRUD de la proyección no se suben.
+2. En **una** transacción local: se inserta el comando en `command_log` con `result = 'pending'` y se aplica su proyección optimista sobre las tablas locales.
+3. El conector de subida recorre la cola CRUD en orden y envía a la API solo las filas nuevas de `command_log`, agrupadas en lotes (`getCrudBatch`). El CRUD de la proyección se descarta.
 4. La API, por cada comando:
    - Si su ID ya existe en `command_log`, devuelve el resultado previo (idempotencia).
-   - Valida el esquema, el tenant (RLS) y las reglas de negocio contra el estado actual.
-   - Aplica los cambios y los registra en `command_log` en la misma transacción.
-   - Si una regla falla, registra `rejected` con un código de motivo.
-5. PowerSync replica el resultado. En el checkpoint, el dispositivo reemplaza su proyección por el estado del servidor.
-6. Los comandos rechazados quedan en una tabla local (`rejected_commands`) visible para el MGR ([UC-09](../business/use-cases.md#uc-09)).
+   - Valida el esquema, el tenant (RLS) y las reglas de negocio contra el estado actual, con el mismo `packages/domain` del cliente.
+   - Aplica los cambios y escribe la fila de `command_log` con `applied` en la misma transacción.
+   - Si una regla falla, escribe `rejected` con un código de motivo y **responde 200**: un rechazo es un resultado, no un error.
+5. PowerSync replica el resultado. En el checkpoint, el dispositivo reemplaza su proyección por el estado del servidor: un comando rechazado se revierte solo.
+6. El stream del dispositivo devuelve su `command_log`; la app muestra los rechazados al MGR ([UC-09](../business/use-cases.md#uc-09)). No hace falta una tabla local aparte.
 
-Puntos que el spike de F0 debe validar: que PowerSync no aplica el estado del servidor mientras haya subidas pendientes y que filtrar el CRUD de la proyección no rompe el checkpoint.
+### Reglas del conector (del [spike](./spikes/spike-powersync.md#hallazgos))
+
+- Mientras la cola de subida no está vacía, PowerSync **no aplica ningún checkpoint**. Un comando que la API no logra procesar deja al dispositivo sin recibir cambios. Por eso: la API responde 5xx solo ante fallas técnicas transitorias; un payload inválido se rechaza con `INVALID_COMMAND`; se alerta cuando la cola de un dispositivo supera 15 minutos sin vaciarse.
+- Toda petición del conector lleva tiempo máximo (`AbortSignal.timeout`, 15 s): una conexión medio caída no puede detener la cola.
+- La cola cuenta operaciones CRUD (comando + proyección). La UI muestra comandos pendientes contando `command_log` con `result = 'pending'`.
+- La PWA precachea todos sus assets, incluidos workers y WASM de PowerSync: sin eso la app no abre sin red.
 
 ## Resolución de conflictos
 

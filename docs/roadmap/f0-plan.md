@@ -27,7 +27,7 @@ Código desechable en `spikes/powersync/`; no se reutiliza en `apps/`.
 Tareas:
 1. docker-compose mínimo: Postgres con `wal_level=logical`, PowerSync Service autohospedado, una API Hono mínima.
 2. Esquema de juguete: `tenant`, `branch`, `service_order (id, tenant_id, branch_id, plate, status)`, `command_log`.
-3. Reglas de sync (o sync streams, según recomiende la versión vigente) parametrizadas por `tenant_id` y `branch_ids` del JWT.
+3. Sync Streams parametrizados por `tenant_id` y `branch_ids` del JWT.
 4. Cliente React con SDK web de PowerSync (SQLite WASM + OPFS) y driver Drizzle.
 5. Escritura por comando: tabla local `commands` + proyección optimista en una transacción; el conector de subida envía solo comandos ([offline-sync-design](../architecture/offline-sync-design.md#camino-de-escritura)).
 6. Playwright con dos contextos de navegador (tablet A y B) y `context.setOffline()`.
@@ -48,7 +48,7 @@ Salida: `docs/architecture/spikes/spike-powersync.md` con resultados de S1–S7 
 - **Go**: [ADR-001](../architecture/adr/ADR-001-local-first-powersync.md) pasa a `Aceptado`.
 - **No-go**: se repite el spike con ElectricSQL o Zero (time-box de 1 semana cada uno) y se reescribe ADR-001.
 
-Las etapas siguientes no empiezan hasta tener **go**.
+**Estado (2026-12-08):** S1–S6 verdes; S7 pendiente en dispositivos reales. Decisión: avanzar con las etapas siguientes y cerrar S7 en paralelo ([informe](../architecture/spikes/spike-powersync.md)).
 
 ## Etapa 1: Monorepo y herramientas
 
@@ -87,7 +87,7 @@ Salida: `docker compose up -d` deja todo sano (healthchecks).
 ## Etapa 5: Pipeline de comandos
 
 1. `packages/domain`: sobre de comando (zod), registro de tipos con versión, códigos de rechazo, UUIDv7.
-2. API `sync-ingest`: lote ordenado por `deviceSeq`, idempotencia por PK de `command_log`, validación, aplicación y `outbox` en la misma transacción ([ADR-002](../architecture/adr/ADR-002-command-event-writes.md)).
+2. API `sync-ingest`: lotes (`getCrudBatch`) ordenados por `deviceSeq`, rechazos con 200, idempotencia por PK de `command_log`, validación, aplicación y `outbox` en la misma transacción ([ADR-002](../architecture/adr/ADR-002-command-event-writes.md)).
 3. Comandos de F0: `CreateOrder` mínimo y `ChangeOrderStatus` mínimo (para probar conflictos); se reemplazan en F1.
 4. Outbox dispatcher → BullMQ.
 5. Tests: reenvío idempotente (AC-F0-02), conflicto entre dos dispositivos, rechazo con código.
@@ -102,7 +102,7 @@ Salida: `docker compose up -d` deja todo sano (healthchecks).
 
 ## Etapa 7: PWA
 
-1. Shell instalable (vite-plugin-pwa), React, Tailwind, shadcn/ui; indicador de estado online/offline y de comandos pendientes.
+1. Shell instalable (vite-plugin-pwa) que precachea todos los assets, incluidos workers y WASM; React, Tailwind, shadcn/ui; indicador online/offline y de comandos pendientes.
 2. Login, selección de sucursal, sesión offline ([multitenancy-security](../architecture/multitenancy-security.md#sesión-offline)).
 3. Integración de PowerSync de producción en `packages/sync` (lo aprendido en el spike, reescrito).
 4. Modo dispositivo compartido: identificación por nombre + PIN offline con hashes locales y bloqueo por intentos (AC-F0-06).
@@ -129,6 +129,6 @@ Las etapas 4, 5 y 6 se pueden hacer en paralelo una vez que exista el esquema ba
 | Riesgo | Mitigación |
 |---|---|
 | OPFS o SQLite WASM inestable en Safari iPad | S7 en el spike; definir dispositivos soportados antes de F1 |
-| Sync rules de PowerSync no cubren un caso de alcance por sucursal | S4; si no alcanza, filtrar con tablas de membresía en las reglas |
+| Los Sync Streams no cubren un caso de alcance por sucursal | S4 validado; si aparece un caso nuevo, filtrar con tablas de membresía |
 | El patrón "subir solo comandos" choca con el modelo CRUD de PowerSync | S2 y S3; alternativa: subir CRUD de la tabla `commands` únicamente |
 | OQ-007 (caídas de internet) sin respuesta | Asumir 8 h offline para dimensionar; revisar al responderse |

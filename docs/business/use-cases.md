@@ -30,7 +30,7 @@ Actores: [actors-and-permissions](./actors-and-permissions.md). `MVP` = fases F0
 
 ### UC-01
 **Recibir vehículo y crear OS.**
-- Actor: CSH (u OPR, según [OQ-001](../roadmap/open-questions.md#oq-001)).
+- Actor: CSH, MGR u OWN [Supuesto: OQ-001](../roadmap/open-questions.md#oq-001).
 - Precondición: usuario identificado en una sucursal.
 - Flujo: 1) Ingresa la placa. 2) Si existe, ve el historial y las sugerencias; si no, alta rápida con cliente y tipo de vehículo. 3) Elige servicios o combos (precio según tipo). 4) Check-in: km, combustible, daños con fotos, objetos de valor, firma. 5) Confirma.
 - Alternos: 2a) Cliente con RUC: consulta en línea; sin conexión se guarda el RUC y se valida al sincronizar. 3a) Sin precio para el tipo: no se agrega el ítem.
@@ -44,7 +44,7 @@ Actores: [actors-and-permissions](./actors-and-permissions.md). `MVP` = fases F0
 - Flujo: 1) Toma la OS o se la asignan, con bahía. 2) Pasa a `En proceso` y arranca el timer. 3) Registra consumo real y fotos. 4) Propone adicionales si encuentra alguno. 5) Pasa a `Control de calidad` y luego a `Listo`.
 - Alternos: 4a) Adicional pendiente: puede seguir con lo ya aprobado; el adicional espera la aprobación.
 - Postcondición: OS `Listo`; aviso al cliente.
-- Reglas: [RN-011](./business-rules.md#rn-011), [RN-013](./business-rules.md#rn-013), [RN-014](./business-rules.md#rn-014). Quién hace control de calidad: [TBD: OQ-016](../roadmap/open-questions.md#oq-016).
+- Reglas: [RN-011](./business-rules.md#rn-011), [RN-013](./business-rules.md#rn-013), [RN-014](./business-rules.md#rn-014). Control de calidad: cualquier OPR, CSH, MGR u OWN de la sucursal [Supuesto: OQ-016](../roadmap/open-questions.md#oq-016).
 
 ### UC-03
 **Seguir OS y aprobar adicionales.**
@@ -53,7 +53,7 @@ Actores: [actors-and-permissions](./actors-and-permissions.md). `MVP` = fases F0
 - Flujo: 1) Abre el link: estado, ETA, fotos. 2) Si hay adicionales, ve detalle y precio. 3) Aprueba o rechaza.
 - Alternos: 1a) Token vencido o inválido: mensaje genérico, sin datos.
 - Postcondición: decisión registrada en la OS y visible en el tablero.
-- Reglas: [RN-014](./business-rules.md#rn-014), [RN-018](./business-rules.md#rn-018). Cálculo de ETA: [TBD: OQ-015](../roadmap/open-questions.md#oq-015).
+- Reglas: [RN-014](./business-rules.md#rn-014), [RN-018](./business-rules.md#rn-018). Cálculo de ETA: [Supuesto: OQ-015](../roadmap/open-questions.md#oq-015).
 
 ### UC-04
 **Cobrar OS y emitir comprobante.**

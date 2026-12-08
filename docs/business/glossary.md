@@ -97,4 +97,4 @@ Términos de negocio. Los términos técnicos (comando, sync, outbox) se definen
 | Comisión | Monto que gana el operario por un servicio ejecutado. |
 | Adelanto | Pago anticipado al colaborador que se descuenta en la liquidación. |
 | Liquidación | Cálculo periódico: comisiones + propinas − adelantos. No es la planilla legal. |
-| Tiempo ocioso | Tiempo presente en la sucursal sin OS asignada. Definición exacta: [TBD: OQ-014](../roadmap/open-questions.md#oq-014). |
+| Tiempo ocioso | Tiempo con marcación de entrada y sin ninguna OS `En proceso` asignada [Supuesto: OQ-014](../roadmap/open-questions.md#oq-014). |

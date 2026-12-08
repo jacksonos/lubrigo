@@ -4,12 +4,12 @@ layer: architecture
 status: draft
 phase: F0
 depends_on: []
-summary: "Arquitectura local-first con SQLite en el navegador sincronizado con PostgreSQL mediante PowerSync. Propuesto, pendiente del spike de F0."
+summary: "Local-first: SQLite en el navegador sincronizado con PostgreSQL por PowerSync. Go condicionado a S7 (dispositivos reales)."
 ---
 
 # ADR-001: Local-first con PowerSync
 
-- **Estado:** Propuesto. Se acepta o se reemplaza con el resultado del spike de F0.
+- **Estado:** Go condicionado. El [spike](../spikes/spike-powersync.md) validó S1–S6; pasa a Aceptado cuando S7 confirme Safari iPad y Chrome Android.
 - **Fecha:** 2026-12-08
 
 ## Contexto
@@ -32,7 +32,7 @@ summary: "Arquitectura local-first con SQLite en el navegador sincronizado con P
 - \+ Tiempo real interno sin construir WebSockets propios.
 - \+ Postgres sigue siendo el centro: RLS, SQL y reportes normales.
 - − Un servicio más que operar (PowerSync) y Postgres con replicación lógica (`wal_level=logical`).
-- − El aislamiento en el sync depende de reglas de sync, no de RLS: requiere tests propios.
+- − El aislamiento en el sync depende de los Sync Streams, no de RLS: requiere tests propios.
 - − Depender de un producto concreto. Se mitiga con el modelo de comandos (ADR-002), que es independiente del motor.
 
 ## Alternativas consideradas
@@ -48,7 +48,7 @@ summary: "Arquitectura local-first con SQLite en el navegador sincronizado con P
 ## Validación (spike F0)
 
 - Una OS creada offline en la tablet A aparece en la tablet B y en Postgres tras reconectar, sin duplicados.
-- Las reglas de sync aíslan tenants y sucursales (test negativo).
+- Los Sync Streams aíslan tenants y sucursales (test negativo).
 - El checkpoint no pisa comandos pendientes de subir.
 - Tamaño de la BD local y tiempo de sincronización inicial con datos realistas de una sucursal.
 

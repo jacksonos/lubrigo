@@ -40,7 +40,7 @@ apps/
 packages/
   domain/    # reglas puras, esquemas de comandos, máquinas de estado
   db/        # esquema SQL, migraciones, políticas RLS
-  sync/      # reglas de sync de PowerSync y esquema local
+  sync/      # Sync Streams de PowerSync, esquema local y conector
 infra/
   docker-compose.yml   # postgres, powersync, redis-cache, redis-queue, minio
 ```
@@ -51,7 +51,7 @@ infra/
 
 | Tema | Candidatos | Dónde se decide |
 |---|---|---|
-| Motor de sync | PowerSync (propuesto), ElectricSQL, Zero | Spike de F0 → confirma o reemplaza [ADR-001](./adr/ADR-001-local-first-powersync.md) |
+| Motor de sync | **PowerSync**: go condicionado a S7 ([spike](./spikes/spike-powersync.md)) | Cierra con S7 en dispositivos reales → [ADR-001](./adr/ADR-001-local-first-powersync.md) |
 | Acceso a datos en la API | **Decidido: Drizzle** (drizzle-kit; RLS en migraciones SQL) | Decidido 2026-12-08 |
 | Hosting | Postgres gestionado o propio; PowerSync Cloud o autohospedado | Antes del piloto de F2 (F0 es solo local) |
 | Impresión de comprobantes | Ticketera térmica vía navegador o PDF | F2 |

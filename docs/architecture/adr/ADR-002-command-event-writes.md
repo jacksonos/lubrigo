@@ -49,7 +49,7 @@ summary: "Escrituras como comandos inmutables e idempotentes (UUIDv7), validados
 
 - Test: el mismo lote enviado dos veces produce el mismo estado.
 - Test: dos `RegisterPayment` offline sobre una OS suman ambos.
-- Test: una transición inválida se rechaza con un código y aparece en `rejected_commands`.
+- Test: una transición inválida se rechaza con un código, vuelve al dispositivo por su stream de `command_log` y la proyección se revierte.
 
 ## Relacionados
 

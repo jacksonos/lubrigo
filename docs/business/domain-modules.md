@@ -59,7 +59,7 @@ Fases: [phases.md](../roadmap/phases.md). Reglas: [business-rules.md](./business
 - Alcance: kanban por estado y por bahía, tiempos de espera, alerta por OS demorada, modo TV.
 - Entradas: eventos de M-03.
 - Salidas: vista; no genera datos.
-- Huecos: umbral de demora y ETA [TBD: OQ-015](../roadmap/open-questions.md#oq-015); sala de espera [TBD: OQ-006](../roadmap/open-questions.md#oq-006).
+- Cola por orden de llegada; ETA y demora según [Supuesto: OQ-015](../roadmap/open-questions.md#oq-015); clientes esperan en el local [Supuesto: OQ-006](../roadmap/open-questions.md#oq-006).
 
 ### M-05
 **Seguimiento público.**
@@ -83,7 +83,7 @@ Fases: [phases.md](../roadmap/phases.md). Reglas: [business-rules.md](./business
 - Entradas: venta (M-06).
 - Salidas: comprobante con CDR; PDF y XML.
 - Estados: [state-sunat-document.mmd](../architecture/diagrams/state-sunat-document.mmd).
-- Reglas: [RN-022](./business-rules.md#rn-022) a [RN-026](./business-rules.md#rn-026). Proveedor: [TBD: OQ-004](../roadmap/open-questions.md#oq-004).
+- Reglas: [RN-022](./business-rules.md#rn-022) a [RN-026](./business-rules.md#rn-026). Proveedor detrás de un adaptador, simulado en desarrollo [Supuesto: OQ-004](../roadmap/open-questions.md#oq-004).
 
 ### M-08
 **Caja.**
@@ -108,7 +108,7 @@ Fases: [phases.md](../roadmap/phases.md). Reglas: [business-rules.md](./business
 - Entradas: consumo (M-03), ventas (M-06), recepciones (M-11).
 - Salidas: alertas de mínimo y de negativos; costo para M-14.
 - Reglas: [RN-030](./business-rules.md#rn-030) a [RN-035](./business-rules.md#rn-035).
-- Hueco: stock en el piloto antes de F3 [TBD: OQ-017](../roadmap/open-questions.md#oq-017).
+- El consumo registrado desde F1 se convierte en kardex al activar F3 [Supuesto: OQ-017](../roadmap/open-questions.md#oq-017).
 
 ### M-11
 **Compras y proveedores.**
@@ -130,7 +130,7 @@ Fases: [phases.md](../roadmap/phases.md). Reglas: [business-rules.md](./business
 - Alcance: marcación (QR, geocerca o selfie); panel en vivo (presencia, OS y bahía actual, tiempo en tarea, tiempo ocioso); productividad.
 - Entradas: marcaciones, asignaciones de M-03.
 - Salidas: horas y presencia para M-12 y M-14.
-- Reglas: [RN-042](./business-rules.md#rn-042), [RN-043](./business-rules.md#rn-043). Métricas: [TBD: OQ-014](../roadmap/open-questions.md#oq-014).
+- Reglas: [RN-042](./business-rules.md#rn-042), [RN-043](./business-rules.md#rn-043). Métricas: [Supuesto: OQ-014](../roadmap/open-questions.md#oq-014).
 
 ## Transversales
 
@@ -142,7 +142,7 @@ Fases: [phases.md](../roadmap/phases.md). Reglas: [business-rules.md](./business
 ### M-15
 **Plataforma SaaS.**
 - Alcance: tenants, sucursales, terminales, bahías, usuarios, roles, auditoría, configuración por tenant (series, impuestos, logo); en F6, planes, suscripción y onboarding autoservicio.
-- Reglas: [RN-001](./business-rules.md#rn-001), [RN-004](./business-rules.md#rn-004), [RN-040](./business-rules.md#rn-040). Precio del SaaS: [TBD: OQ-008](../roadmap/open-questions.md#oq-008).
+- Reglas: [RN-001](./business-rules.md#rn-001), [RN-004](./business-rules.md#rn-004), [RN-040](./business-rules.md#rn-040). Precio: suscripción mensual por sucursal [Supuesto: OQ-008](../roadmap/open-questions.md#oq-008).
 
 ### M-16
 **Crecimiento (post-MVP).**

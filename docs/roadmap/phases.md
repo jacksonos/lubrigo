@@ -9,11 +9,11 @@ summary: "Roadmap F0-F7: módulos, entregables, dependencias, preguntas que bloq
 
 # Fases
 
-Meta del piloto con 1 o 2 negocios reales: F0 a F2. Módulos: [domain-modules](../business/domain-modules.md). Preguntas: [open-questions](./open-questions.md).
+Meta del piloto con 1 o 2 negocios reales: F0 a F2. Módulos: [domain-modules](../business/domain-modules.md). Supuestos: [open-questions](./open-questions.md).
 
-| Fase | Nombre | Módulos | Depende de | Bloqueada por |
+| Fase | Nombre | Módulos | Depende de | Supuestos que usa |
 |---|---|---|---|---|
-| [F0](#f0) | Fundaciones | M-15 (base), M-12 (ficha y PIN) | — | OQ-007 (solo dimensionamiento) |
+| [F0](#f0) | Fundaciones | M-15 (base), M-12 (ficha y PIN) | — | — |
 | [F1](#f1) | Operación | M-01 a M-05 | F0 | OQ-001, OQ-006, OQ-009, OQ-011, OQ-015, OQ-016 |
 | [F2](#f2) | Cobro (MVP piloto) | M-06, M-07, M-08 | F1 | OQ-004, OQ-005, OQ-012, OQ-013, OQ-017, OQ-018 |
 | [F3](#f3) | Inventario | M-10, M-11 | F2 | OQ-003, OQ-010 |
@@ -56,7 +56,7 @@ Meta del piloto con 1 o 2 negocios reales: F0 a F2. Módulos: [domain-modules](.
 - Entregables: POS con pagos mixtos, venta de mostrador, caja (apertura, movimientos, arqueo, cierre), series por terminal, envío a OSE/PSE con outbox y BullMQ, notas de crédito, monitor de plazos.
 - Casos de uso: [UC-04](../business/use-cases.md#uc-04) a [UC-08](../business/use-cases.md#uc-08).
 - Criterios de aceptación:
-  - AC-F2-01: cobro con boleta sin conexión; al reconectar se envía y vuelve aceptado (entorno de pruebas de la OSE/PSE).
+  - AC-F2-01: cobro con boleta sin conexión; al reconectar se envía y vuelve aceptado (proveedor simulado; con el PSE real cuando haya credenciales, [Supuesto: OQ-004](./open-questions.md#oq-004)).
   - AC-F2-02: dos terminales cobran offline a la vez sin choque de correlativos ([ADR-003](../architecture/adr/ADR-003-sunat-series-per-terminal.md)).
   - AC-F2-03: un hueco de correlativo se rechaza y alerta a OWN.
   - AC-F2-04: no se puede cerrar caja sin conexión o con cobros pendientes de subir; el arqueo registra la diferencia.
@@ -103,4 +103,4 @@ Meta del piloto con 1 o 2 negocios reales: F0 a F2. Módulos: [domain-modules](.
 
 ## Riesgo de secuencia
 
-En F1–F2 la OS registra el consumo, pero el stock recién se mueve en F3. Si el piloto necesita stock antes, F3 se adelanta: [OQ-017](./open-questions.md#oq-017).
+En F1–F2 la OS registra el consumo, pero el stock recién se mueve en F3; al activarse, el consumo se convierte en kardex con un backfill ([Supuesto: OQ-017](./open-questions.md#oq-017)).

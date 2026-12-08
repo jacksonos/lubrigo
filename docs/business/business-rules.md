@@ -9,7 +9,7 @@ summary: "Invariantes de negocio verificables RN-001..RN-044 y normativa peruana
 
 # Reglas de negocio
 
-Cada regla es un invariante verificable con un test. Los términos se definen en el [glosario](./glossary.md). Lo marcado `[TBD]` no se implementa hasta resolver la pregunta.
+Cada regla es un invariante verificable con un test. Los términos se definen en el [glosario](./glossary.md). Los valores marcados `[Supuesto: OQ-xxx]` se implementan y se revisan al validar con negocio.
 
 ## Generales
 
@@ -20,7 +20,7 @@ Todo dato de negocio pertenece a exactamente un tenant. Stock, cajas, bahías, O
 Los montos se expresan en soles (PEN) con 2 decimales. Se calcula por línea y se redondea al céntimo (half-up) al totalizar.
 
 ### RN-003
-IGV del 18%, configurable por tenant solo ante un cambio legal. Los precios al público incluyen IGV y el comprobante desglosa la base imponible y el IGV. Ítems inafectos o exonerados: [TBD: OQ-012](../roadmap/open-questions.md#oq-012).
+IGV del 18%, configurable por tenant solo ante un cambio legal. Los precios al público incluyen IGV y el comprobante desglosa la base imponible y el IGV. Todos los ítems son gravados; inafectos y exonerados no se soportan en el MVP [Supuesto: OQ-012](../roadmap/open-questions.md#oq-012).
 
 ### RN-004
 Toda operación registra quién la hizo (usuario u operario identificado por PIN), desde qué dispositivo y cuándo (hora del dispositivo y hora del servidor).
@@ -68,17 +68,17 @@ Para pasar a `Entregado` la OS debe estar pagada en su totalidad o cargada a un 
 Una OS `Entregado` o `Cancelado` es inmutable salvo las notas. Las correcciones económicas se hacen con nota de crédito.
 
 ### RN-017
-Cancelar una OS exige motivo y rol OWN o MGR. Qué pasa con el consumo ya registrado: [TBD: OQ-009](../roadmap/open-questions.md#oq-009).
+Cancelar una OS exige motivo y rol OWN o MGR. El consumo ya registrado queda como salida de stock con motivo "OS cancelada"; si se recupera, MGR lo devuelve con un ajuste [Supuesto: OQ-009](../roadmap/open-questions.md#oq-009).
 
 ## Seguimiento público
 
 ### RN-018
-El token de seguimiento tiene al menos 128 bits aleatorios. La vista pública no muestra nombre, documento ni teléfono del cliente, y la placa aparece parcialmente oculta. Solo permite aprobar o rechazar adicionales. Expira después de la entrega: [TBD: OQ-011](../roadmap/open-questions.md#oq-011).
+El token de seguimiento tiene al menos 128 bits aleatorios. La vista pública no muestra nombre, documento ni teléfono del cliente, y la placa aparece parcialmente oculta. Solo permite aprobar o rechazar adicionales. Expira 7 días después de la entrega [Supuesto: OQ-011](../roadmap/open-questions.md#oq-011).
 
 ## Ventas / POS
 
 ### RN-019
-Un descuento mayor al umbral del tenant requiere aprobación de OWN o MGR. Umbral por defecto: [TBD: OQ-018](../roadmap/open-questions.md#oq-018).
+Un descuento mayor al umbral del tenant requiere aprobación de OWN o MGR. Umbral por defecto: 10% del total [Supuesto: OQ-018](../roadmap/open-questions.md#oq-018).
 
 ### RN-020
 La suma de los pagos es igual al total del comprobante. Solo el efectivo puede exceder su parte, y el exceso se registra como vuelto.
@@ -89,7 +89,7 @@ Todo cobro se registra en la sesión de caja abierta del terminal que cobra.
 ## Facturación electrónica SUNAT
 
 ### RN-022
-La factura exige cliente con RUC válido. Una boleta sobre el monto límite legal exige DNI del cliente (monto vigente a verificar: [OQ-013](../roadmap/open-questions.md#oq-013)).
+La factura exige cliente con RUC válido. Una boleta desde S/ 700 exige DNI del cliente; el monto es configurable por tenant [Supuesto: OQ-013](../roadmap/open-questions.md#oq-013).
 
 ### RN-023
 Cada terminal tiene series propias por tipo de comprobante: `B###` para boleta y `F###` para factura. La nota de crédito usa una serie con la letra del comprobante que modifica. Ver [ADR-003](../architecture/adr/ADR-003-sunat-series-per-terminal.md).
@@ -101,7 +101,7 @@ Dentro de una serie el correlativo es estrictamente creciente, sin huecos ni rep
 Un comprobante emitido no se modifica ni se elimina. Se anula o corrige solo con nota de crédito o comunicación de baja, y eso requiere conexión.
 
 ### RN-026
-Todo comprobante se envía a la OSE/PSE dentro del plazo legal. El sistema alerta cuando un comprobante pendiente se acerca al límite. Plazos y modalidad (individual o resumen diario): [TBD: OQ-013](../roadmap/open-questions.md#oq-013).
+Todo comprobante se envía a la OSE/PSE dentro del plazo legal. El sistema alerta cuando un comprobante pendiente se acerca al límite. Plazo: 3 días calendario desde la emisión, con alerta 24 horas antes; las boletas se envían de forma individual. Ambos valores son configurables por tenant [Supuesto: OQ-013](../roadmap/open-questions.md#oq-013).
 
 ## Caja
 
@@ -123,10 +123,10 @@ El stock de un producto en una sucursal es la suma de sus movimientos de kardex.
 El costo unitario es promedio ponderado y se recalcula en cada entrada.
 
 ### RN-032
-Un producto fraccionable tiene una unidad base (por ejemplo, litro) y presentaciones con factor de conversión (cilindro = 208 L). El stock se controla en la unidad base. Lotes y vencimientos: [TBD: OQ-003](../roadmap/open-questions.md#oq-003).
+Un producto fraccionable tiene una unidad base (por ejemplo, litro) y presentaciones con factor de conversión (cilindro = 208 L). El stock se controla en la unidad base. Sin control de lotes ni vencimientos [Supuesto: OQ-003](../roadmap/open-questions.md#oq-003).
 
 ### RN-033
-Una operación hecha sin conexión nunca se bloquea por falta de stock: el stock puede quedar negativo y, al sincronizar, se genera una alerta de conciliación para la sucursal. Comportamiento con conexión: [TBD: OQ-010](../roadmap/open-questions.md#oq-010).
+Una operación hecha sin conexión nunca se bloquea por falta de stock: el stock puede quedar negativo y, al sincronizar, se genera una alerta de conciliación para la sucursal. Con conexión se aplica el mismo comportamiento [Supuesto: OQ-010](../roadmap/open-questions.md#oq-010).
 
 ### RN-034
 Ajustes y mermas exigen motivo y rol OWN o MGR.
@@ -137,7 +137,7 @@ Una transferencia descuenta stock en el origen al enviarse y lo suma en el desti
 ## Finanzas
 
 ### RN-036
-Solo se vende a crédito a clientes con línea de crédito habilitada; la venta genera una cuenta por cobrar. Límite y plazo: [TBD: OQ-005](../roadmap/open-questions.md#oq-005).
+Solo se vende a crédito a clientes con línea de crédito habilitada; la venta genera una cuenta por cobrar. Cada línea tiene límite en soles y plazo en días (por defecto 30); la venta a crédito se acepta si la deuda resultante no supera el límite [Supuesto: OQ-005](../roadmap/open-questions.md#oq-005).
 
 ### RN-037
 Todo egreso tiene categoría, sucursal, fecha y monto. El comprobante del proveedor es opcional.
@@ -145,7 +145,7 @@ Todo egreso tiene categoría, sucursal, fecha y monto. El comprobante del provee
 ## Personal
 
 ### RN-038
-La comisión se genera cuando la OS pasa a `Entregado`, por servicio, con regla de porcentaje o monto fijo. Reparto entre varios operarios: [TBD: OQ-002](../roadmap/open-questions.md#oq-002).
+La comisión se genera cuando la OS pasa a `Entregado`, por servicio, con regla de porcentaje o monto fijo. La base del porcentaje es el precio de la línea sin IGV; con varios operarios se reparte en partes iguales; los productos no generan comisión [Supuesto: OQ-002](../roadmap/open-questions.md#oq-002).
 
 ### RN-039
 Liquidación del periodo = comisiones + propinas − adelantos. No reemplaza la planilla legal.

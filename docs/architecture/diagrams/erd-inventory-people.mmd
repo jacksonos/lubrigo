@@ -152,8 +152,8 @@ erDiagram
   CUSTOMER_CREDIT_LINE {
     uuid customer_id PK, FK
     uuid tenant_id FK
-    numeric credit_limit "TBD OQ-005"
-    int term_days "TBD OQ-005"
+    numeric credit_limit "soles, supuesto OQ-005"
+    int term_days "default 30, supuesto OQ-005"
   }
   ACCOUNT_RECEIVABLE {
     uuid id PK
@@ -212,7 +212,7 @@ erDiagram
     uuid service_id FK
     string mode "percent, fixed"
     numeric value
-    string split_mode "TBD OQ-002"
+    string split_mode "equal, supuesto OQ-002"
   }
   COMMISSION {
     uuid id PK
