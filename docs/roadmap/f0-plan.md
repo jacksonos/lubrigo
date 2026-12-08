@@ -3,8 +3,18 @@ id: roadmap-f0-plan
 layer: roadmap
 status: draft
 phase: F0
-depends_on: [roadmap-phases, adr-001, adr-002, adr-004, arch-offline-sync, arch-redis, arch-multitenancy-security, arch-tech-stack]
-summary: "Plan de ejecución de F0: spike de PowerSync con go/no-go, luego monorepo, infra local, RLS, auth, pipeline de comandos, Redis y PWA."
+depends_on:
+  [
+    roadmap-phases,
+    adr-001,
+    adr-002,
+    adr-004,
+    arch-offline-sync,
+    arch-redis,
+    arch-multitenancy-security,
+    arch-tech-stack,
+  ]
+summary: 'Plan de ejecución de F0: spike de PowerSync con go/no-go, luego monorepo, infra local, RLS, auth, pipeline de comandos, Redis y PWA.'
 ---
 
 # Plan de la Fase 0: Fundaciones
@@ -13,18 +23,19 @@ Alcance y criterios de aceptación (AC-F0-01..06): [phases.md](./phases.md#f0). 
 
 ## Decisiones tomadas para F0
 
-| Tema | Decisión | Dueño de la definición |
-|---|---|---|
-| Acceso a datos | Drizzle (esquema TS + drizzle-kit); políticas RLS en migraciones SQL | [tech-stack](../architecture/tech-stack.md#decisiones-técnicas-pendientes-f0) |
-| Orden | Spike de sync primero, con go/no-go antes de construir encima | Este archivo |
-| Despliegue | Solo local (docker-compose + CI); hosting se decide antes del piloto de F2 | [tech-stack](../architecture/tech-stack.md#decisiones-técnicas-pendientes-f0) |
-| Runtime | Node 26 (LTS), pnpm, TypeScript estricto, ESM | Este archivo |
+| Tema           | Decisión                                                                   | Dueño de la definición                                                        |
+| -------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Acceso a datos | Drizzle (esquema TS + drizzle-kit); políticas RLS en migraciones SQL       | [tech-stack](../architecture/tech-stack.md#decisiones-técnicas-pendientes-f0) |
+| Orden          | Spike de sync primero, con go/no-go antes de construir encima              | Este archivo                                                                  |
+| Despliegue     | Solo local (docker-compose + CI); hosting se decide antes del piloto de F2 | [tech-stack](../architecture/tech-stack.md#decisiones-técnicas-pendientes-f0) |
+| Runtime        | Node 26 (LTS), pnpm, TypeScript estricto, ESM                              | Este archivo                                                                  |
 
 ## Etapa 0: Spike de sincronización (time-box: 2 semanas)
 
 Código desechable en `spikes/powersync/`; no se reutiliza en `apps/`.
 
 Tareas:
+
 1. docker-compose mínimo: Postgres con `wal_level=logical`, PowerSync Service autohospedado, una API Hono mínima.
 2. Esquema de juguete: `tenant`, `branch`, `service_order (id, tenant_id, branch_id, plate, status)`, `command_log`.
 3. Sync Streams parametrizados por `tenant_id` y `branch_ids` del JWT.
@@ -34,17 +45,18 @@ Tareas:
 
 Preguntas que el spike responde (cada una con evidencia: test o medición):
 
-| # | Pregunta | Criterio de éxito |
-|---|---|---|
-| S1 | ¿Una OS creada offline en A llega a B y a Postgres al reconectar sin duplicados? | Test E2E verde 10 veces seguidas |
-| S2 | ¿El checkpoint respeta comandos pendientes de subir (no pisa la proyección)? | Test: comando pendiente + cambio remoto sobre la misma OS |
-| S3 | ¿Filtrar el CRUD de la proyección y subir solo comandos rompe el checkpoint? | Sin estados huérfanos tras 100 comandos |
-| S4 | ¿Las reglas aíslan tenants y sucursales? | Test negativo: cliente del tenant A no recibe filas de B |
-| S5 | ¿Un comando rechazado queda visible y la proyección se revierte? | Test con transición inválida |
-| S6 | ¿Tamaño de la BD local y tiempo de sync inicial con datos realistas? | Medición con 20k vehículos y 90 días de OS de una sucursal |
-| S7 | ¿Funciona OPFS en los navegadores objetivo (Chrome Android, Safari iPad)? | Prueba manual en dispositivos reales |
+| #   | Pregunta                                                                         | Criterio de éxito                                          |
+| --- | -------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| S1  | ¿Una OS creada offline en A llega a B y a Postgres al reconectar sin duplicados? | Test E2E verde 10 veces seguidas                           |
+| S2  | ¿El checkpoint respeta comandos pendientes de subir (no pisa la proyección)?     | Test: comando pendiente + cambio remoto sobre la misma OS  |
+| S3  | ¿Filtrar el CRUD de la proyección y subir solo comandos rompe el checkpoint?     | Sin estados huérfanos tras 100 comandos                    |
+| S4  | ¿Las reglas aíslan tenants y sucursales?                                         | Test negativo: cliente del tenant A no recibe filas de B   |
+| S5  | ¿Un comando rechazado queda visible y la proyección se revierte?                 | Test con transición inválida                               |
+| S6  | ¿Tamaño de la BD local y tiempo de sync inicial con datos realistas?             | Medición con 20k vehículos y 90 días de OS de una sucursal |
+| S7  | ¿Funciona OPFS en los navegadores objetivo (Chrome Android, Safari iPad)?        | Prueba manual en dispositivos reales                       |
 
 Salida: `docs/architecture/spikes/spike-powersync.md` con resultados de S1–S7 y la decisión:
+
 - **Go**: [ADR-001](../architecture/adr/ADR-001-local-first-powersync.md) pasa a `Aceptado`.
 - **No-go**: se repite el spike con ElectricSQL o Zero (time-box de 1 semana cada uno) y se reescribe ADR-001.
 
@@ -61,7 +73,7 @@ Salida: CI verde con un test trivial por paquete.
 
 ## Etapa 2: Infraestructura local
 
-`infra/docker-compose.yml` con: Postgres (replicación lógica), PowerSync Service, `redis-cache` (`allkeys-lru`, sin persistencia), `redis-queue` (`noeviction`, AOF), MinIO (S3).
+`infra/docker-compose.yml` con: Postgres (replicación lógica), PowerSync Service, `redis-cache` (`allkeys-lru`, sin persistencia), `redis-queue` (`noeviction`, AOF), SeaweedFS como S3 local (las imágenes de MinIO dejaron de ser públicas).
 
 - Init de Postgres: bases `lubriflow` y `lubriflow_test`; roles `lubriflow_migrator` (dueño), `lubriflow_app` (sin `BYPASSRLS`), rol de replicación para PowerSync.
 - Configuración por `.env.example`; los valores por defecto funcionan sin `.env`.
@@ -114,6 +126,20 @@ Salida: `docker compose up -d` deja todo sano (healthchecks).
 2. Recorrer AC-F0-01..06 y marcar cada uno con el test que lo prueba.
 3. Actualizar estados: ADR-001, ADR-002 y ADR-004 a `Aceptado` si se cumplieron; frontmatter de los docs afectados.
 
+## Estado de cierre (2026-12-08)
+
+| Criterio     | Test                                                                                                                       |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| AC-F0-01     | `apps/web/e2e/f0-foundations.spec.ts` (comando offline en A llega a B y a Postgres una vez); la OS completa se cubre en F1 |
+| AC-F0-02     | `apps/api/test/sync.test.ts` (replay idempotente)                                                                          |
+| AC-F0-03     | `apps/api/test/rls.test.ts` (cobertura de RLS y aislamiento)                                                               |
+| AC-F0-04     | `spikes/powersync/e2e/sync.spec.ts` S4; en la app, streams filtrados por claims firmados                                   |
+| AC-F0-05     | `apps/api/test/redis.test.ts` y `sync.test.ts` (outbox con Redis caído)                                                    |
+| AC-F0-06     | `apps/web/e2e/f0-foundations.spec.ts` y `apps/web/src/lib/pin.test.ts`                                                     |
+| H5 del spike | `apps/web/e2e/f0-offline-start.spec.ts` (PWA abre sin red)                                                                 |
+
+Pendiente: S7 en dispositivos reales.
+
 ## Paralelismo
 
 ```text
@@ -126,9 +152,9 @@ Las etapas 4, 5 y 6 se pueden hacer en paralelo una vez que exista el esquema ba
 
 ## Riesgos
 
-| Riesgo | Mitigación |
-|---|---|
-| OPFS o SQLite WASM inestable en Safari iPad | S7 en el spike; definir dispositivos soportados antes de F1 |
-| Los Sync Streams no cubren un caso de alcance por sucursal | S4 validado; si aparece un caso nuevo, filtrar con tablas de membresía |
-| El patrón "subir solo comandos" choca con el modelo CRUD de PowerSync | S2 y S3; alternativa: subir CRUD de la tabla `commands` únicamente |
-| OQ-007 (caídas de internet) sin respuesta | Asumir 8 h offline para dimensionar; revisar al responderse |
+| Riesgo                                                                | Mitigación                                                             |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| OPFS o SQLite WASM inestable en Safari iPad                           | S7 en el spike; definir dispositivos soportados antes de F1            |
+| Los Sync Streams no cubren un caso de alcance por sucursal            | S4 validado; si aparece un caso nuevo, filtrar con tablas de membresía |
+| El patrón "subir solo comandos" choca con el modelo CRUD de PowerSync | S2 y S3; alternativa: subir CRUD de la tabla `commands` únicamente     |
+| OQ-007 (caídas de internet) sin respuesta                             | Asumir 8 h offline para dimensionar; revisar al responderse            |

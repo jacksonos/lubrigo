@@ -1,0 +1,12 @@
+{
+  "name": "@lubriflow/sync",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@lubriflow/domain": "workspace:*",
+    "@powersync/web": "2.7.1"
+  }
+}

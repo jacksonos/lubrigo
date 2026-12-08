@@ -4,7 +4,7 @@ layer: architecture
 status: draft
 phase: F0
 depends_on: []
-summary: "Local-first: SQLite en el navegador sincronizado con PostgreSQL por PowerSync. Go condicionado a S7 (dispositivos reales)."
+summary: 'Local-first: SQLite en el navegador sincronizado con PostgreSQL por PowerSync. Go condicionado a S7 (dispositivos reales).'
 ---
 
 # ADR-001: Local-first con PowerSync
@@ -37,13 +37,13 @@ summary: "Local-first: SQLite en el navegador sincronizado con PostgreSQL por Po
 
 ## Alternativas consideradas
 
-| Alternativa | Motivo para no elegirla (por ahora) |
-|---|---|
-| ElectricSQL | Candidata válida; se compara en el spike |
-| Zero (Rocicorp) | Modelo de mutaciones en servidor atractivo; madurez y soporte offline a evaluar en el spike |
-| IndexedDB + sync propio | Alto costo de construir y mantener la detección de cambios y los checkpoints |
-| Firebase / Firestore | Sin SQL relacional ni RLS; difícil para reportes y para SUNAT |
-| Online-only + caché | No cumple el requisito offline crítico |
+| Alternativa             | Motivo para no elegirla (por ahora)                                                         |
+| ----------------------- | ------------------------------------------------------------------------------------------- |
+| ElectricSQL             | Candidata válida; se compara en el spike                                                    |
+| Zero (Rocicorp)         | Modelo de mutaciones en servidor atractivo; madurez y soporte offline a evaluar en el spike |
+| IndexedDB + sync propio | Alto costo de construir y mantener la detección de cambios y los checkpoints                |
+| Firebase / Firestore    | Sin SQL relacional ni RLS; difícil para reportes y para SUNAT                               |
+| Online-only + caché     | No cumple el requisito offline crítico                                                      |
 
 ## Validación (spike F0)
 

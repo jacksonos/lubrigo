@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://unpkg.com/@powersync/service-schema@latest/json-schema/powersync-config.json
+replication:
+  connections:
+    - type: postgresql
+      uri: postgresql://powersync_role:powersync_role@postgres:5432/lubriflow
+      sslmode: disable
+storage:
+  type: postgresql
+  uri: postgresql://powersync_storage_user:powersync_storage@postgres:5432/powersync_storage
+  sslmode: disable
+port: 8080
+sync_config:
+  path: sync-config.yaml
+client_auth:
+  jwks_uri: http://host.docker.internal:8787/api/auth/jwks
+  audience: ['powersync']
+telemetry:
+  disable_telemetry_sharing: true
+system:
+  logging:
+    level: info
+    format: text

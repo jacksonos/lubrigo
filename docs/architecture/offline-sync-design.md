@@ -4,7 +4,7 @@ layer: architecture
 status: draft
 phase: F0
 depends_on: [adr-001, adr-002, adr-003, biz-rules]
-summary: "Diseño local-first: lectura por PowerSync, escritura por comandos idempotentes UUIDv7, resolución de conflictos y límites offline."
+summary: 'Diseño local-first: lectura por PowerSync, escritura por comandos idempotentes UUIDv7, resolución de conflictos y límites offline.'
 ---
 
 # Diseño offline y sincronización
@@ -13,17 +13,17 @@ Decisiones base: [ADR-001](./adr/ADR-001-local-first-powersync.md) (motor) y [AD
 
 ## Términos
 
-| Término | Definición |
-|---|---|
-| Local-first | La UI lee y escribe en la BD local; la red solo sincroniza. |
-| Comando | Intención de negocio inmutable (`AddOrderItem`, `RegisterPayment`) con ID propio. |
-| Proyección optimista | Efecto local esperado de un comando, mostrado antes de que el servidor lo confirme. |
-| Checkpoint | Punto en que el dispositivo recibe el estado del servidor y descarta su proyección optimista. |
-| Comando rechazado | Comando que el servidor no aplicó por violar una regla; queda visible para revisión. |
+| Término              | Definición                                                                                    |
+| -------------------- | --------------------------------------------------------------------------------------------- |
+| Local-first          | La UI lee y escribe en la BD local; la red solo sincroniza.                                   |
+| Comando              | Intención de negocio inmutable (`AddOrderItem`, `RegisterPayment`) con ID propio.             |
+| Proyección optimista | Efecto local esperado de un comando, mostrado antes de que el servidor lo confirme.           |
+| Checkpoint           | Punto en que el dispositivo recibe el estado del servidor y descarta su proyección optimista. |
+| Comando rechazado    | Comando que el servidor no aplicó por violar una regla; queda visible para revisión.          |
 
 ## Camino de lectura
 
-1. Postgres es la fuente de verdad. PowerSync replica los cambios por **Sync Streams** (`edition: 3`; las *sync rules* están obsoletas), filtrados con claims del JWT (`auth.parameter('tenant_id')`, `IN auth.parameter('branch_ids')`).
+1. Postgres es la fuente de verdad. PowerSync replica los cambios por **Sync Streams** (`edition: 3`; las _sync rules_ están obsoletas), filtrados con claims del JWT (`auth.parameter('tenant_id')`, `IN auth.parameter('branch_ids')`).
 2. Streams:
    - Del tenant: catálogo, clientes, vehículos, colaboradores, configuración.
    - De la sucursal: OS abiertas y de los últimos 30 días ([Supuesto: OQ-007](../roadmap/open-questions.md#oq-007)), sesiones de caja, series del terminal, stock de la sucursal.
@@ -55,15 +55,15 @@ Decisiones base: [ADR-001](./adr/ADR-001-local-first-powersync.md) (motor) y [AD
 
 ## Resolución de conflictos
 
-| Tipo de dato | Estrategia | Ejemplo |
-|---|---|---|
-| Transiciones de estado | Validar contra la máquina de estados del servidor; si no aplica, rechazar | Dos tablets mueven la misma OS |
-| Dinero (pagos, caja) | Comandos aditivos, nunca un "set total" | `RegisterPayment` |
-| Stock | Movimientos aditivos; se permite negativo y se concilia ([RN-033](../business/business-rules.md#rn-033)) | Salida offline sin stock |
-| Correlativos | Sin conflicto posible: serie exclusiva por terminal ([ADR-003](./adr/ADR-003-sunat-series-per-terminal.md)) | Boleta B002-00000123 |
-| Asignaciones (bahía, operario) | Primero en llegar al servidor; el segundo se rechaza si la bahía está ocupada | Dos operarios toman la misma OS |
-| Datos descriptivos | Último en escribir gana, por hora del servidor | Teléfono del cliente |
-| Altas duplicadas | Unicidad de negocio en el servidor (placa por tenant); el duplicado se fusiona o se rechaza | Misma placa creada en dos tablets offline |
+| Tipo de dato                   | Estrategia                                                                                                  | Ejemplo                                   |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Transiciones de estado         | Validar contra la máquina de estados del servidor; si no aplica, rechazar                                   | Dos tablets mueven la misma OS            |
+| Dinero (pagos, caja)           | Comandos aditivos, nunca un "set total"                                                                     | `RegisterPayment`                         |
+| Stock                          | Movimientos aditivos; se permite negativo y se concilia ([RN-033](../business/business-rules.md#rn-033))    | Salida offline sin stock                  |
+| Correlativos                   | Sin conflicto posible: serie exclusiva por terminal ([ADR-003](./adr/ADR-003-sunat-series-per-terminal.md)) | Boleta B002-00000123                      |
+| Asignaciones (bahía, operario) | Primero en llegar al servidor; el segundo se rechaza si la bahía está ocupada                               | Dos operarios toman la misma OS           |
+| Datos descriptivos             | Último en escribir gana, por hora del servidor                                                              | Teléfono del cliente                      |
+| Altas duplicadas               | Unicidad de negocio en el servidor (placa por tenant); el duplicado se fusiona o se rechaza                 | Misma placa creada en dos tablets offline |
 
 ## Tiempo y orden
 

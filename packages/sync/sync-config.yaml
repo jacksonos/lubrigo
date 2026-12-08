@@ -1,0 +1,40 @@
+# PowerSync Sync Streams (edition 3). Claims come from the API-issued token:
+# tenant_id, branch_ids (branches where the user has a role), device_id.
+# Keep columns explicit for tables with sensitive fields.
+config:
+  edition: 3
+
+streams:
+  tenant:
+    auto_subscribe: true
+    query: SELECT id, ruc, legal_name, trade_name, status, plan, settings FROM tenant WHERE id = auth.parameter('tenant_id')
+
+  branches:
+    auto_subscribe: true
+    query: SELECT * FROM branch WHERE tenant_id = auth.parameter('tenant_id') AND id IN auth.parameter('branch_ids')
+
+  bays:
+    auto_subscribe: true
+    query: SELECT * FROM bay WHERE tenant_id = auth.parameter('tenant_id') AND branch_id IN auth.parameter('branch_ids')
+
+  terminals:
+    auto_subscribe: true
+    query: SELECT * FROM terminal WHERE tenant_id = auth.parameter('tenant_id') AND branch_id IN auth.parameter('branch_ids')
+
+  # pin_hash is needed to identify operators offline on shared tablets (multitenancy-security).
+  collaborators:
+    auto_subscribe: true
+    query: SELECT id, tenant_id, branch_id, user_id, full_name, role, pin_hash, active FROM collaborator WHERE tenant_id = auth.parameter('tenant_id') AND branch_id IN auth.parameter('branch_ids')
+
+  devices:
+    auto_subscribe: true
+    query: SELECT id, tenant_id, branch_id, name, kind, revoked_at FROM device WHERE tenant_id = auth.parameter('tenant_id') AND branch_id IN auth.parameter('branch_ids')
+
+  # Results of this device's commands (offline-sync-design, write path step 6).
+  device_commands:
+    auto_subscribe: true
+    query: SELECT * FROM command_log WHERE tenant_id = auth.parameter('tenant_id') AND device_id = auth.parameter('device_id')
+
+  alerts:
+    auto_subscribe: true
+    query: SELECT * FROM alert WHERE tenant_id = auth.parameter('tenant_id') AND branch_id IN auth.parameter('branch_ids') AND resolved_at IS NULL

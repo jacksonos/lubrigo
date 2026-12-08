@@ -4,7 +4,7 @@ layer: architecture
 status: draft
 phase: F0
 depends_on: [biz-actors-permissions, biz-rules, adr-001]
-summary: "Aislamiento por tenant_id y RLS, aislamiento en el sync, autenticación, sesión offline, PIN de operario, tokens públicos y Ley 29733."
+summary: 'Aislamiento por tenant_id y RLS, aislamiento en el sync, autenticación, sesión offline, PIN de operario, tokens públicos y Ley 29733.'
 ---
 
 # Multi-tenancy y seguridad
@@ -27,13 +27,13 @@ Actores y matriz RBAC: [actors-and-permissions](../business/actors-and-permissio
 
 ## Autenticación
 
-| Sujeto | Mecanismo |
-|---|---|
-| Usuario (OWN, MGR, CSH) | Email y contraseña con argon2id; access token JWT de vida corta; refresh token rotado con detección de reuso |
-| Dispositivo | Registrado por OWN o MGR; credencial propia ligada al `device_id`; revocable |
-| Operario en dispositivo compartido | Nombre + PIN sobre la sesión del dispositivo ([RN-041](../business/business-rules.md#rn-041)) |
-| Cliente final | Token de seguimiento; sin cuenta |
-| Operador de plataforma | Cuenta interna con 2FA; panel separado |
+| Sujeto                             | Mecanismo                                                                                                    |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Usuario (OWN, MGR, CSH)            | Email y contraseña con argon2id; access token JWT de vida corta; refresh token rotado con detección de reuso |
+| Dispositivo                        | Registrado por OWN o MGR; credencial propia ligada al `device_id`; revocable                                 |
+| Operario en dispositivo compartido | Nombre + PIN sobre la sesión del dispositivo ([RN-041](../business/business-rules.md#rn-041))                |
+| Cliente final                      | Token de seguimiento; sin cuenta                                                                             |
+| Operador de plataforma             | Cuenta interna con 2FA; panel separado                                                                       |
 
 - Al desactivar un usuario se revocan sus sesiones y sus permisos cacheados ([redis-strategy](./redis-strategy.md)).
 - Toda ruta de la API declara los roles permitidos; un test de escaneo de rutas lo exige.

@@ -1,0 +1,39 @@
+{
+  "name": "lubriflow",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "infra:up": "docker compose -f infra/docker-compose.yml up -d --wait",
+    "infra:down": "docker compose -f infra/docker-compose.yml down",
+    "infra:reset": "docker compose -f infra/docker-compose.yml down -v",
+    "db:migrate": "pnpm --filter @lubriflow/db migrate",
+    "db:migrate:test": "pnpm --filter @lubriflow/db migrate:test",
+    "db:generate": "pnpm --filter @lubriflow/db generate",
+    "dev:api": "pnpm --filter @lubriflow/api dev",
+    "dev:worker": "pnpm --filter @lubriflow/worker dev",
+    "dev:web": "pnpm --filter @lubriflow/web dev",
+    "typecheck": "tsc -b",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:unit": "vitest run --project domain --project web",
+    "e2e": "pnpm --filter @lubriflow/web e2e",
+    "build": "pnpm -r --if-present build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

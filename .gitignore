@@ -11,3 +11,7 @@ coverage/
 .idea/
 playwright-report/
 test-results/
+dev-dist/
+*.tsbuildinfo
+.keys/
+dist-types/

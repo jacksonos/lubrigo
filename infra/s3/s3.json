@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "lubriflow-dev",
+      "credentials": [{ "accessKey": "lubriflow", "secretKey": "lubriflow-secret" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

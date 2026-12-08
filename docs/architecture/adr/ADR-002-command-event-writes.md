@@ -4,7 +4,7 @@ layer: architecture
 status: draft
 phase: F0
 depends_on: [adr-001]
-summary: "Escrituras como comandos inmutables e idempotentes (UUIDv7), validados por la API con reglas compartidas; nada de sobrescribir filas."
+summary: 'Escrituras como comandos inmutables e idempotentes (UUIDv7), validados por la API con reglas compartidas; nada de sobrescribir filas.'
 ---
 
 # ADR-002: Escrituras como comandos
@@ -39,10 +39,10 @@ summary: "Escrituras como comandos inmutables e idempotentes (UUIDv7), validados
 
 ## Alternativas consideradas
 
-| Alternativa | Motivo para descartarla |
-|---|---|
-| Sync de filas con LWW | Pierde pagos y movimientos concurrentes |
-| CRDT | Excesivo para un dominio con reglas centrales (correlativos, caja) |
+| Alternativa             | Motivo para descartarla                                                                   |
+| ----------------------- | ----------------------------------------------------------------------------------------- |
+| Sync de filas con LWW   | Pierde pagos y movimientos concurrentes                                                   |
+| CRDT                    | Excesivo para un dominio con reglas centrales (correlativos, caja)                        |
 | Event sourcing completo | El estado se guarda en tablas normales; `command_log` basta para auditoría e idempotencia |
 
 ## Validación

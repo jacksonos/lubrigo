@@ -1,0 +1,69 @@
+name: lubriflow
+
+services:
+  postgres:
+    image: postgres:17
+    command: ['postgres', '-c', 'wal_level=logical', '-c', 'max_replication_slots=10', '-c', 'max_wal_senders=10']
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:-postgres}
+      POSTGRES_DB: postgres
+    ports: ['127.0.0.1:${POSTGRES_PORT:-54320}:5432']
+    volumes:
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d lubriflow']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  powersync:
+    image: journeyapps/powersync-service:1.29.1
+    command: ['start', '-r', 'unified']
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      POWERSYNC_CONFIG_PATH: /config/powersync.yaml
+    volumes:
+      - ./powersync/powersync.yaml:/config/powersync.yaml:ro
+      - ../packages/sync/sync-config.yaml:/config/sync-config.yaml:ro
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['127.0.0.1:${POWERSYNC_PORT:-18090}:8080']
+    restart: unless-stopped
+
+  redis-cache:
+    image: redis:8
+    command:
+      ['redis-server', '--maxmemory', '256mb', '--maxmemory-policy', 'allkeys-lru', '--save', '', '--appendonly', 'no']
+    ports: ['127.0.0.1:${REDIS_CACHE_PORT:-63790}:6379']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis-queue:
+    image: redis:8
+    command: ['redis-server', '--maxmemory-policy', 'noeviction', '--appendonly', 'yes', '--appendfsync', 'everysec']
+    ports: ['127.0.0.1:${REDIS_QUEUE_PORT:-63791}:6379']
+    volumes: ['redisqueue:/data']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  s3:
+    # S3-compatible object storage for local development (MinIO images are no longer public).
+    image: chrislusf/seaweedfs:latest
+    command: ['server', '-s3', '-s3.config=/etc/seaweedfs/s3.json', '-dir=/data', '-ip.bind=0.0.0.0', '-volume.max=5']
+    ports: ['127.0.0.1:${S3_PORT:-18333}:8333']
+    volumes:
+      - ./s3/s3.json:/etc/seaweedfs/s3.json:ro
+      - s3data:/data
+
+volumes:
+  pgdata:
+  redisqueue:
+  s3data:

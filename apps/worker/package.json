@@ -1,0 +1,22 @@
+{
+  "name": "@lubriflow/worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=../../.env src/main.ts",
+    "start": "node src/main.ts"
+  },
+  "dependencies": {
+    "@lubriflow/api": "workspace:*",
+    "@lubriflow/db": "workspace:*",
+    "@lubriflow/domain": "workspace:*",
+    "bullmq": "^6.7.13",
+    "drizzle-orm": "^0.45.4",
+    "ioredis": "^6.1.1",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1"
+  }
+}

@@ -4,12 +4,12 @@ layer: architecture
 status: draft
 phase: F2
 depends_on: [adr-002, biz-rules]
-summary: "Series SUNAT exclusivas por terminal para numerar comprobantes offline sin choques; envío encolado a la OSE/PSE dentro del plazo legal."
+summary: 'Series SUNAT exclusivas por terminal para numerar comprobantes offline sin choques; envío encolado a la OSE/PSE dentro del plazo legal.'
 ---
 
 # ADR-003: Series SUNAT por terminal
 
-- **Estado:** Propuesto. Validar con la OSE/PSE elegida ([OQ-004](../../roadmap/open-questions.md#oq-004)).
+- **Estado:** Propuesto; implementado en F2 con proveedor simulado ([Supuesto: OQ-004](../../roadmap/open-questions.md#oq-004)).
 - **Fecha:** 2026-12-08
 
 ## Contexto
@@ -39,19 +39,17 @@ summary: "Series SUNAT exclusivas por terminal para numerar comprobantes offline
 - − Si un terminal se pierde con comprobantes sin subir, quedan huecos. Hay que documentar el procedimiento (anulación o baja según la normativa) e incluirlo en las preguntas a la OSE.
 - − Un comprobante emitido offline puede resultar rechazado al enviarse: flujo de corrección en [state-sunat-document.mmd](../diagrams/state-sunat-document.mmd).
 
-## Pendiente de verificar (no implementar sin respuesta)
+## Supuestos aplicados (verificar con la OSE/PSE antes de producción)
 
-- Plazos vigentes de envío y modalidad para boletas (individual o resumen diario): [OQ-013](../../roadmap/open-questions.md#oq-013).
-- Tratamiento del correlativo de un comprobante rechazado: [OQ-013](../../roadmap/open-questions.md#oq-013).
-- Monto límite de boleta sin DNI: [OQ-013](../../roadmap/open-questions.md#oq-013).
+[Supuesto: OQ-013](../../roadmap/open-questions.md#oq-013): plazo de 3 días con alerta 24 h antes, boletas con envío individual, DNI desde S/ 700, el rechazo consume el correlativo y la corrección usa uno nuevo. Todos son configurables por tenant.
 
 ## Alternativas consideradas
 
-| Alternativa | Motivo para descartarla |
-|---|---|
-| Serie única por sucursal con numeración en el servidor | La boleta no funciona offline |
-| Reserva de bloques de correlativos por dispositivo | Deja huecos al no consumir el bloque completo |
-| Emitir el comprobante recién al reconectar | El cliente se va sin comprobante; incumple la entrega al momento de la venta |
+| Alternativa                                            | Motivo para descartarla                                                      |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Serie única por sucursal con numeración en el servidor | La boleta no funciona offline                                                |
+| Reserva de bloques de correlativos por dispositivo     | Deja huecos al no consumir el bloque completo                                |
+| Emitir el comprobante recién al reconectar             | El cliente se va sin comprobante; incumple la entrega al momento de la venta |
 
 ## Relacionados
 

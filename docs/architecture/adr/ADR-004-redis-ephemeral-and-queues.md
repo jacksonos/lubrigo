@@ -4,7 +4,7 @@ layer: architecture
 status: draft
 phase: F0
 depends_on: [adr-002]
-summary: "Redis como capa efímera (caché, rate limit, locks, pub/sub) y BullMQ para colas, en dos instancias, con outbox en Postgres como garantía."
+summary: 'Redis como capa efímera (caché, rate limit, locks, pub/sub) y BullMQ para colas, en dos instancias, con outbox en Postgres como garantía.'
 ---
 
 # ADR-004: Redis efímero y colas
@@ -41,12 +41,12 @@ summary: "Redis como capa efímera (caché, rate limit, locks, pub/sub) y BullMQ
 
 ## Alternativas consideradas
 
-| Alternativa | Motivo para descartarla |
-|---|---|
-| Una sola instancia de Redis | Las políticas de memoria de caché y cola son incompatibles |
-| pg-boss sin Redis | Válido, pero no cubre caché, pub/sub ni rate limiting; habría que sumar Redis igual |
-| Encolar en BullMQ directo desde la transacción | Si Redis falla después del commit, se pierde el job |
-| Caché en memoria por instancia | No se comparte entre instancias y la invalidación es inconsistente |
+| Alternativa                                    | Motivo para descartarla                                                             |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Una sola instancia de Redis                    | Las políticas de memoria de caché y cola son incompatibles                          |
+| pg-boss sin Redis                              | Válido, pero no cubre caché, pub/sub ni rate limiting; habría que sumar Redis igual |
+| Encolar en BullMQ directo desde la transacción | Si Redis falla después del commit, se pierde el job                                 |
+| Caché en memoria por instancia                 | No se comparte entre instancias y la invalidación es inconsistente                  |
 
 ## Validación
 
