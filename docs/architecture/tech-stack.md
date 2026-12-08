@@ -52,8 +52,8 @@ infra/
 | Tema | Candidatos | Dónde se decide |
 |---|---|---|
 | Motor de sync | PowerSync (propuesto), ElectricSQL, Zero | Spike de F0 → confirma o reemplaza [ADR-001](./adr/ADR-001-local-first-powersync.md) |
-| Acceso a datos en la API | Drizzle, Kysely, SQL plano | F0 |
-| Hosting | Postgres gestionado o propio; PowerSync Cloud o autohospedado | F0 |
+| Acceso a datos en la API | **Decidido: Drizzle** (drizzle-kit; RLS en migraciones SQL) | Decidido 2026-12-08 |
+| Hosting | Postgres gestionado o propio; PowerSync Cloud o autohospedado | Antes del piloto de F2 (F0 es solo local) |
 | Impresión de comprobantes | Ticketera térmica vía navegador o PDF | F2 |
 | Proveedor OSE/PSE | — | [OQ-004](../roadmap/open-questions.md#oq-004) |
 | Proveedor de consulta DNI/RUC | — | F1 |

@@ -81,6 +81,7 @@ Cómo usarlo: busca tu tarea en "Rutas por tarea" y lee **solo** esos archivos. 
 | Archivo | Propósito | Leer cuando |
 |---|---|---|
 | [phases.md](./roadmap/phases.md) | F0–F7 con entregables, dependencias y AC | Planificas o cierras una fase |
+| [f0-plan.md](./roadmap/f0-plan.md) | Etapas de F0: spike con go/no-go, monorepo, infra, RLS, auth, comandos, Redis, PWA | Ejecutas o retomas trabajo de F0 |
 | [open-questions.md](./roadmap/open-questions.md) | OQ-001..OQ-018 y lo que bloquean | Encuentras un `[TBD]` o vas a validar con negocio |
 
 ## Fundacional
