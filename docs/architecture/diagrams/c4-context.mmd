@@ -1,0 +1,24 @@
+C4Context
+  title C4 Nivel 1 - Contexto de LubriFlow
+
+  Person(staff, "Personal del taller", "Dueño, encargado, cajero, operario")
+  Person(cus, "Cliente final", "Dueño del vehículo, sin cuenta")
+  Person(plt, "Operador de plataforma", "Alta de tenants, planes y soporte")
+
+  System(lf, "LubriFlow", "SaaS PWA local-first para lubricentros y lavados: OS, POS, caja, inventario, personal")
+
+  System_Ext(ose, "OSE / PSE", "Valida y emite comprobantes electrónicos por API")
+  System_Ext(sunat, "SUNAT", "Administración tributaria del Perú")
+  System_Ext(docid, "API consulta DNI/RUC", "Datos de personas y empresas")
+  System_Ext(wa, "WhatsApp", "Click-to-chat en MVP, Cloud API desde F7")
+
+  Rel(staff, lf, "Opera, incluso sin conexión", "PWA")
+  Rel(cus, lf, "Sigue su vehículo y aprueba adicionales", "Link o QR")
+  Rel(plt, lf, "Administra tenants y planes", "HTTPS")
+  Rel(lf, ose, "Envía comprobantes y consulta estado", "HTTPS API")
+  Rel(ose, sunat, "Informa comprobantes", "SUNAT")
+  Rel(lf, docid, "Consulta DNI y RUC", "HTTPS API")
+  Rel(lf, wa, "Prepara avisos al cliente", "Enlace o API")
+  Rel(wa, cus, "Entrega el aviso")
+
+  UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")

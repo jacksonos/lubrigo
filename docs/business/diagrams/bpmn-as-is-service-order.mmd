@@ -1,0 +1,49 @@
+---
+title: "AS-IS - Atención de un vehículo hoy (cuaderno, Excel, WhatsApp)"
+---
+flowchart LR
+  subgraph CLI["Cliente"]
+    C1(["Llega con el vehículo"])
+    C2["Espera o llama para preguntar"]
+    C3["Recibe aviso por WhatsApp personal"]
+    C4["Paga y retira"]
+  end
+
+  subgraph REC["Recepción / Cajero"]
+    R1["Anota placa y servicio en cuaderno"]
+    R2{"¿Cliente conocido?"}
+    R3["Busca historial en cuaderno o memoria"]
+    R4["Precio según lista impresa o criterio"]
+    R5["Grita o avisa al operario"]
+    R6["Responde llamadas sobre el estado"]
+    R7["Cobra en efectivo, Yape o tarjeta"]
+    R8["Emite boleta en el portal SUNAT o sistema aparte"]
+    R9["Anota venta en cuaderno de caja"]
+  end
+
+  subgraph OPE["Operario"]
+    O1["Toma el vehículo según orden de llegada"]
+    O2["Saca aceite y filtro del almacén sin registro"]
+    O3["Detecta adicional y avisa a recepción"]
+    O4["Termina y avisa de palabra"]
+  end
+
+  subgraph DUE["Dueño"]
+    D1["Pasa el cuaderno a Excel al final del día o semana"]
+    D2["Cuenta caja y compara con cuaderno"]
+    D3["Calcula comisiones a mano"]
+    D4["Detecta faltantes de stock al pedir al proveedor"]
+  end
+
+  C1 --> R1 --> R2
+  R2 -- "Sí" --> R3 --> R4
+  R2 -- "No" --> R4
+  R4 --> R5 --> O1 --> O2 --> O3
+  O3 --> R6
+  C2 --> R6
+  R6 -- "Pide aprobación por llamada" --> C2
+  O3 --> O4 --> C3
+  C3 --> C4 --> R7 --> R8 --> R9
+  R9 --> D1 --> D2
+  D1 --> D3
+  O2 -. "Sin trazabilidad" .-> D4

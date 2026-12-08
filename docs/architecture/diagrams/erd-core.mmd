@@ -1,0 +1,325 @@
+---
+title: "ERD núcleo operativo y multi-tenant - F0 a F2"
+---
+erDiagram
+  TENANT ||--o{ BRANCH : tiene
+  TENANT ||--o{ APP_USER : tiene
+  APP_USER ||--o{ USER_BRANCH_ROLE : recibe
+  BRANCH ||--o{ USER_BRANCH_ROLE : define
+  BRANCH ||--o{ COLLABORATOR : emplea
+  BRANCH ||--o{ DEVICE : registra
+  BRANCH ||--o{ TERMINAL : tiene
+  BRANCH ||--o{ BAY : tiene
+  TENANT ||--o{ CUSTOMER : atiende
+  CUSTOMER ||--o{ VEHICLE_DRIVER : conduce
+  VEHICLE ||--o{ VEHICLE_DRIVER : tiene
+  TENANT ||--o{ VEHICLE : registra
+  SERVICE ||--o{ SERVICE_PRICE : precio
+  BRANCH ||--o{ SERVICE_PRICE : aplica
+  PRODUCT ||--o{ PRODUCT_PRICE : precio
+  SERVICE ||--o{ SERVICE_RECIPE : consume
+  PRODUCT ||--o{ SERVICE_RECIPE : insumo
+  COMBO ||--o{ COMBO_ITEM : incluye
+  VEHICLE ||--o{ SERVICE_ORDER : recibe
+  BRANCH ||--o{ SERVICE_ORDER : atiende
+  BAY |o--o{ SERVICE_ORDER : ocupa
+  SERVICE_ORDER ||--o{ SERVICE_ORDER_ITEM : contiene
+  SERVICE_ORDER ||--o{ ORDER_ASSIGNMENT : asigna
+  COLLABORATOR ||--o{ ORDER_ASSIGNMENT : ejecuta
+  SERVICE_ORDER ||--o{ ORDER_STATUS_EVENT : registra
+  SERVICE_ORDER ||--o{ ORDER_PHOTO : documenta
+  SERVICE_ORDER ||--|| TRACKING_TOKEN : expone
+  SERVICE_ORDER_ITEM ||--o{ ITEM_CONSUMPTION : consume
+  PRODUCT ||--o{ ITEM_CONSUMPTION : usado
+  SERVICE_ORDER |o--o| SALE : cobra
+  SALE ||--|{ SALE_LINE : detalla
+  SALE ||--|{ PAYMENT : paga
+  CASH_SESSION ||--o{ PAYMENT : recibe
+  CASH_SESSION ||--o{ CASH_MOVEMENT : registra
+  TERMINAL ||--o{ CASH_SESSION : abre
+  TERMINAL ||--o{ DOCUMENT_SERIES : posee
+  DOCUMENT_SERIES ||--o{ ELECTRONIC_DOCUMENT : numera
+  SALE ||--o{ ELECTRONIC_DOCUMENT : emite
+  ELECTRONIC_DOCUMENT |o--o{ ELECTRONIC_DOCUMENT : modifica
+  DEVICE ||--o{ COMMAND_LOG : envia
+  COMMAND_LOG ||--o{ OUTBOX : genera
+
+  TENANT {
+    uuid id PK
+    string ruc UK
+    string legal_name
+    numeric igv_rate "default 0.18"
+    string status
+  }
+  BRANCH {
+    uuid id PK
+    uuid tenant_id FK
+    string name
+    string address
+    string attendance_method "qr, geofence, selfie"
+  }
+  APP_USER {
+    uuid id PK
+    uuid tenant_id FK
+    string email UK
+    string password_hash "argon2id"
+    boolean active
+  }
+  USER_BRANCH_ROLE {
+    uuid tenant_id FK
+    uuid user_id PK, FK
+    uuid branch_id PK, FK
+    string role "OWN, MGR, CSH, OPR"
+  }
+  COLLABORATOR {
+    uuid id PK
+    uuid tenant_id FK
+    uuid branch_id FK
+    uuid user_id FK "nullable"
+    string full_name
+    string pin_hash
+    string role
+  }
+  DEVICE {
+    uuid id PK
+    uuid tenant_id FK
+    uuid branch_id FK
+    string kind "personal, shared"
+    timestamptz revoked_at
+  }
+  TERMINAL {
+    uuid id PK
+    uuid tenant_id FK
+    uuid branch_id FK
+    uuid device_id FK
+    string name
+  }
+  BAY {
+    uuid id PK
+    uuid tenant_id FK
+    uuid branch_id FK
+    string name
+    string kind "lube, wash"
+  }
+  CUSTOMER {
+    uuid id PK
+    uuid tenant_id FK
+    string doc_type "DNI, RUC, none"
+    string doc_number
+    string name
+    string phone
+    boolean whatsapp_consent
+  }
+  VEHICLE {
+    uuid id PK
+    uuid tenant_id FK
+    string plate UK "normalizada, unica por tenant"
+    string vehicle_type "car, suv, pickup, moto"
+    string make
+    string model
+    int year
+    string vin
+    int last_km
+  }
+  VEHICLE_DRIVER {
+    uuid tenant_id FK
+    uuid vehicle_id PK, FK
+    uuid customer_id PK, FK
+    boolean is_owner
+  }
+  SERVICE {
+    uuid id PK
+    uuid tenant_id FK
+    string name
+    string line "lube, wash"
+  }
+  SERVICE_PRICE {
+    uuid tenant_id FK
+    uuid service_id PK, FK
+    uuid branch_id PK, FK
+    string vehicle_type PK
+    numeric price "incluye IGV"
+  }
+  PRODUCT {
+    uuid id PK
+    uuid tenant_id FK
+    string name
+    string base_unit "L, und"
+    boolean fractionable
+    string viscosity
+  }
+  PRODUCT_PRICE {
+    uuid tenant_id FK
+    uuid product_id PK, FK
+    uuid branch_id PK, FK
+    numeric price
+  }
+  SERVICE_RECIPE {
+    uuid tenant_id FK
+    uuid service_id PK, FK
+    uuid product_id PK, FK
+    numeric qty_base
+  }
+  COMBO {
+    uuid id PK
+    uuid tenant_id FK
+    string name
+    numeric price
+  }
+  COMBO_ITEM {
+    uuid combo_id PK, FK
+    uuid item_id PK "service o product"
+    string item_kind
+    numeric qty
+  }
+  SERVICE_ORDER {
+    uuid id PK "UUIDv7"
+    uuid tenant_id FK
+    uuid branch_id FK
+    uuid vehicle_id FK
+    uuid customer_id FK
+    uuid bay_id FK
+    string status
+    int km
+    string fuel_level
+    jsonb checklist
+    string signature_file
+    timestamptz created_client_ts
+  }
+  SERVICE_ORDER_ITEM {
+    uuid id PK
+    uuid tenant_id FK
+    uuid order_id FK
+    string item_kind "service, product, combo"
+    uuid item_id
+    numeric qty
+    numeric unit_price "congelado"
+    boolean is_extra
+    string approval "pending, approved, rejected"
+    string approval_channel "link, presencial, telefono"
+  }
+  ORDER_ASSIGNMENT {
+    uuid tenant_id FK
+    uuid order_id PK, FK
+    uuid collaborator_id PK, FK
+    timestamptz assigned_at
+  }
+  ORDER_STATUS_EVENT {
+    uuid id PK
+    uuid tenant_id FK
+    uuid order_id FK
+    string from_status
+    string to_status
+    uuid actor_id
+    timestamptz client_ts
+  }
+  ORDER_PHOTO {
+    uuid id PK
+    uuid tenant_id FK
+    uuid order_id FK
+    string kind "damage, work, qc"
+    string object_key
+  }
+  TRACKING_TOKEN {
+    uuid order_id PK, FK
+    uuid tenant_id FK
+    string token_hash UK "sha256"
+    timestamptz expires_at
+  }
+  ITEM_CONSUMPTION {
+    uuid id PK
+    uuid tenant_id FK
+    uuid order_item_id FK
+    uuid product_id FK
+    numeric qty_base
+  }
+  SALE {
+    uuid id PK
+    uuid tenant_id FK
+    uuid branch_id FK
+    uuid order_id FK "nullable: mostrador"
+    uuid customer_id FK
+    numeric subtotal
+    numeric igv
+    numeric discount
+    numeric total
+    boolean on_credit
+    timestamptz client_ts
+  }
+  SALE_LINE {
+    uuid id PK
+    uuid tenant_id FK
+    uuid sale_id FK
+    string description
+    numeric qty
+    numeric unit_price
+  }
+  PAYMENT {
+    uuid id PK
+    uuid tenant_id FK
+    uuid sale_id FK
+    uuid cash_session_id FK
+    string method "cash, yape, plin, card, transfer"
+    numeric amount
+    numeric change_given
+    string reference
+  }
+  CASH_SESSION {
+    uuid id PK
+    uuid tenant_id FK
+    uuid terminal_id FK
+    string status "open, counting, closed"
+    numeric opening_float
+    jsonb counted_by_method
+    numeric difference
+    uuid closed_by
+  }
+  CASH_MOVEMENT {
+    uuid id PK
+    uuid tenant_id FK
+    uuid cash_session_id FK
+    string direction "in, out"
+    string category
+    numeric amount
+    uuid actor_id
+  }
+  DOCUMENT_SERIES {
+    uuid id PK
+    uuid tenant_id FK
+    uuid terminal_id FK
+    string doc_type "boleta, factura, nc_b, nc_f"
+    string code UK "B001, F001"
+    int last_number
+  }
+  ELECTRONIC_DOCUMENT {
+    uuid id PK
+    uuid tenant_id FK
+    uuid sale_id FK
+    uuid series_id FK
+    int number "UK con series_id"
+    uuid modifies_id FK "solo NC"
+    string sunat_status
+    timestamptz issue_client_ts
+    string cdr_key
+  }
+  COMMAND_LOG {
+    uuid id PK "UUIDv7 del cliente"
+    uuid tenant_id FK
+    uuid device_id FK
+    bigint device_seq
+    string type
+    int version
+    jsonb payload
+    string result "applied, rejected"
+    string reject_code
+    timestamptz client_ts
+    timestamptz server_ts
+  }
+  OUTBOX {
+    uuid id PK
+    uuid tenant_id FK
+    uuid command_id FK
+    string topic "sunat-send, notifications"
+    jsonb payload
+    timestamptz dispatched_at
+  }

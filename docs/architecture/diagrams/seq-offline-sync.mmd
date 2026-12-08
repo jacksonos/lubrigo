@@ -1,0 +1,66 @@
+---
+title: "Secuencia - escritura offline, reconexión y propagación"
+---
+sequenceDiagram
+  autonumber
+  actor U as Cajero en Tablet A
+  participant A as PWA Tablet A
+  participant LA as SQLite Tablet A
+  participant API as API Hono
+  participant RC as Redis cache
+  participant PG as PostgreSQL
+  participant PS as PowerSync Service
+  participant B as PWA Tablet B
+
+  U->>A: Crea OS para la placa ABC123
+  A->>A: Genera comando CreateOrder con UUIDv7 y deviceSeq
+  A->>LA: Transacción local - inserta comando y proyección optimista
+  LA-->>A: Consulta reactiva muestra la OS en el tablero local
+
+  alt Sin conexión
+    A->>A: Comando queda en la cola de subida
+    Note over A,LA: La tablet sigue operando con datos locales
+  end
+
+  Note over A: Se recupera la conexión
+  A->>API: Renueva la sesión del dispositivo
+  API-->>A: Token válido
+  A->>API: POST lote de comandos en orden de deviceSeq
+
+  opt Redis disponible
+    API->>RC: SET lock del dispositivo NX PX
+  end
+  alt Redis caído
+    API->>API: Sigue sin lock, la garantía es la PK de command_log
+  end
+
+  API->>PG: BEGIN y SET LOCAL app.tenant_id
+  API->>PG: INSERT command_log ON CONFLICT DO NOTHING
+  alt Comando ya procesado
+    PG-->>API: Existe, devuelve el resultado previo
+  else Comando nuevo
+    API->>API: Valida esquema y reglas con packages/domain
+    alt Reglas OK
+      API->>PG: Aplica cambios y marca applied
+      API->>PG: INSERT outbox si hay efectos externos
+    else Regla violada
+      API->>PG: Marca rejected con código de motivo
+    end
+  end
+  API->>PG: COMMIT
+  API->>RC: PUBLISH evento de la OS e invalida caché
+  API-->>A: Resultado por comando
+
+  alt Comando rechazado
+    A->>LA: Guarda en rejected_commands para revisión del MGR
+  end
+  A->>LA: Marca el lote como subido
+
+  PG-)PS: Cambios vía replicación lógica
+  par Propagación a dispositivos
+    PS-)A: Checkpoint con estado del servidor
+    A->>LA: Reemplaza la proyección optimista
+  and
+    PS-)B: Nuevos datos del bucket de la sucursal
+    B->>B: Tablero se actualiza en tiempo real
+  end

@@ -1,0 +1,55 @@
+---
+title: "TO-BE - Atención de un vehículo con LubriFlow"
+---
+flowchart LR
+  subgraph CLI["Cliente"]
+    C1(["Llega con el vehículo"])
+    C2["Recibe link de seguimiento por WhatsApp"]
+    C3{"¿Aprueba adicional?"}
+    C4["Recibe aviso: listo para recoger"]
+    C5(["Paga y retira con comprobante"])
+  end
+
+  subgraph CAJ["Recepción / Cajero - PWA"]
+    R1["Ingresa placa"]
+    R2{"¿Vehículo existe?"}
+    R3["Ve historial y sugerencias"]
+    R4["Alta rápida: cliente, DNI o RUC, tipo"]
+    R5["Elige servicios o combos - precio por tipo"]
+    R6["Check-in: km, fotos, firma"]
+    R7["Cobro en POS - pago mixto"]
+    R8["Emite boleta o factura - serie del terminal"]
+  end
+
+  subgraph OPE["Operario - PWA o tablet con PIN"]
+    O1["Toma OS y bahía"]
+    O2["En proceso: timer, consumo real, fotos"]
+    O3["Propone adicional"]
+    O4["Control de calidad"]
+    O5["Marca Listo"]
+  end
+
+  subgraph SYS["LubriFlow"]
+    S1[("OS: En cola + token")]
+    S2["Tablero en tiempo real y modo TV"]
+    S3["Envío a OSE/PSE encolado"]
+    S4["Stock descontado y comisión generada"]
+    S5["Próximo mantenimiento calculado"]
+  end
+
+  C1 --> R1 --> R2
+  R2 -- "Sí" --> R3 --> R5
+  R2 -- "No" --> R4 --> R5
+  R5 --> R6 --> S1
+  S1 --> C2
+  S1 --> S2
+  S2 --> O1 --> O2
+  O2 --> O3 --> C3
+  C3 -- "Sí" --> O2
+  C3 -- "No" --> O2
+  O2 --> O4 --> O5 --> C4
+  C4 --> R7 --> R8
+  R8 --> S3
+  R8 --> S4
+  R8 --> S5
+  R8 --> C5

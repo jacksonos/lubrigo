@@ -1,0 +1,246 @@
+---
+title: "ERD extensión - inventario, compras, personal y finanzas - F3 a F5"
+---
+erDiagram
+  PRODUCT ||--o{ PRODUCT_PRESENTATION : presenta
+  PRODUCT ||--o{ STOCK_MOVEMENT : mueve
+  BRANCH ||--o{ STOCK_MOVEMENT : registra
+  PRODUCT ||--o{ STOCK_BALANCE : saldo
+  BRANCH ||--o{ STOCK_BALANCE : saldo
+  STOCK_TRANSFER ||--|{ STOCK_TRANSFER_LINE : detalla
+  PHYSICAL_COUNT ||--|{ PHYSICAL_COUNT_LINE : detalla
+  SUPPLIER ||--o{ PURCHASE_ORDER : recibe
+  PURCHASE_ORDER ||--|{ PURCHASE_ORDER_LINE : detalla
+  PURCHASE_ORDER |o--o{ GOODS_RECEIPT : origina
+  SUPPLIER ||--o{ GOODS_RECEIPT : entrega
+  GOODS_RECEIPT ||--|{ GOODS_RECEIPT_LINE : detalla
+  GOODS_RECEIPT ||--o| ACCOUNT_PAYABLE : genera
+  SUPPLIER ||--o{ ACCOUNT_PAYABLE : cobra
+  CUSTOMER ||--o| CUSTOMER_CREDIT_LINE : habilita
+  CUSTOMER ||--o{ ACCOUNT_RECEIVABLE : debe
+  SALE ||--o| ACCOUNT_RECEIVABLE : genera
+  EXPENSE_CATEGORY ||--o{ EXPENSE : clasifica
+  BRANCH ||--o{ EXPENSE : incurre
+  BRANCH ||--o{ OTHER_INCOME : recibe
+  COLLABORATOR ||--o{ SHIFT : trabaja
+  COLLABORATOR ||--o{ ATTENDANCE_EVENT : marca
+  COMMISSION_RULE ||--o{ COMMISSION : calcula
+  COLLABORATOR ||--o{ COMMISSION : gana
+  SERVICE_ORDER_ITEM ||--o{ COMMISSION : origina
+  COLLABORATOR ||--o{ TIP : recibe
+  COLLABORATOR ||--o{ ADVANCE : solicita
+  COLLABORATOR ||--o{ SETTLEMENT : liquida
+  SETTLEMENT ||--o{ COMMISSION : incluye
+  SETTLEMENT ||--o| EXPENSE : registra
+
+  PRODUCT {
+    uuid id PK "definido en erd-core"
+  }
+  BRANCH {
+    uuid id PK "definido en erd-core"
+  }
+  CUSTOMER {
+    uuid id PK "definido en erd-core"
+  }
+  SALE {
+    uuid id PK "definido en erd-core"
+  }
+  COLLABORATOR {
+    uuid id PK "definido en erd-core"
+  }
+  SERVICE_ORDER_ITEM {
+    uuid id PK "definido en erd-core"
+  }
+  PRODUCT_PRESENTATION {
+    uuid id PK
+    uuid tenant_id FK
+    uuid product_id FK
+    string name "cilindro, galon, cuarto"
+    numeric factor_to_base "208, 3.785"
+    string barcode
+  }
+  STOCK_MOVEMENT {
+    uuid id PK "UUIDv7"
+    uuid tenant_id FK
+    uuid branch_id FK
+    uuid product_id FK
+    string kind "in, out, adjust, waste, transfer_out, transfer_in"
+    numeric qty_base "con signo"
+    numeric unit_cost
+    string source_type "order, sale, receipt, transfer, count, adjust"
+    uuid source_id
+    string reason
+    uuid actor_id
+    timestamptz client_ts
+  }
+  STOCK_BALANCE {
+    uuid tenant_id FK
+    uuid branch_id PK, FK
+    uuid product_id PK, FK
+    numeric qty_base "proyeccion de movimientos"
+    numeric avg_cost
+    numeric min_qty
+  }
+  STOCK_TRANSFER {
+    uuid id PK
+    uuid tenant_id FK
+    uuid from_branch_id FK
+    uuid to_branch_id FK
+    string status "in_transit, received"
+  }
+  STOCK_TRANSFER_LINE {
+    uuid transfer_id PK, FK
+    uuid product_id PK, FK
+    numeric qty_base
+  }
+  PHYSICAL_COUNT {
+    uuid id PK
+    uuid tenant_id FK
+    uuid branch_id FK
+    string status
+  }
+  PHYSICAL_COUNT_LINE {
+    uuid count_id PK, FK
+    uuid product_id PK, FK
+    numeric counted_base
+    numeric system_base
+  }
+  SUPPLIER {
+    uuid id PK
+    uuid tenant_id FK
+    string ruc
+    string name
+  }
+  PURCHASE_ORDER {
+    uuid id PK
+    uuid tenant_id FK
+    uuid branch_id FK
+    uuid supplier_id FK
+    string status
+  }
+  PURCHASE_ORDER_LINE {
+    uuid id PK
+    uuid po_id FK
+    uuid presentation_id FK
+    numeric qty
+    numeric unit_cost
+  }
+  GOODS_RECEIPT {
+    uuid id PK
+    uuid tenant_id FK
+    uuid branch_id FK
+    uuid supplier_id FK
+    uuid po_id FK "nullable"
+    string supplier_doc "serie-numero"
+  }
+  GOODS_RECEIPT_LINE {
+    uuid id PK
+    uuid receipt_id FK
+    uuid presentation_id FK
+    numeric qty
+    numeric unit_cost
+  }
+  ACCOUNT_PAYABLE {
+    uuid id PK
+    uuid tenant_id FK
+    uuid supplier_id FK
+    uuid receipt_id FK
+    numeric amount
+    date due_date
+    string status
+  }
+  CUSTOMER_CREDIT_LINE {
+    uuid customer_id PK, FK
+    uuid tenant_id FK
+    numeric credit_limit "TBD OQ-005"
+    int term_days "TBD OQ-005"
+  }
+  ACCOUNT_RECEIVABLE {
+    uuid id PK
+    uuid tenant_id FK
+    uuid customer_id FK
+    uuid sale_id FK
+    numeric amount
+    numeric balance
+    date due_date
+  }
+  EXPENSE_CATEGORY {
+    uuid id PK
+    uuid tenant_id FK
+    string name
+  }
+  EXPENSE {
+    uuid id PK
+    uuid tenant_id FK
+    uuid branch_id FK
+    uuid category_id FK
+    date expense_date
+    numeric amount
+    string supplier_doc "opcional"
+    boolean recurring
+  }
+  OTHER_INCOME {
+    uuid id PK
+    uuid tenant_id FK
+    uuid branch_id FK
+    string category
+    numeric amount
+    date income_date
+  }
+  SHIFT {
+    uuid id PK
+    uuid tenant_id FK
+    uuid collaborator_id FK
+    timestamptz starts_at
+    timestamptz ends_at
+  }
+  ATTENDANCE_EVENT {
+    uuid id PK
+    uuid tenant_id FK
+    uuid collaborator_id FK
+    uuid branch_id FK
+    string kind "in, out"
+    string method "qr, geofence, selfie"
+    numeric lat "solo en el evento"
+    numeric lng "solo en el evento"
+    string selfie_key "retencion limitada"
+    timestamptz client_ts
+  }
+  COMMISSION_RULE {
+    uuid id PK
+    uuid tenant_id FK
+    uuid service_id FK
+    string mode "percent, fixed"
+    numeric value
+    string split_mode "TBD OQ-002"
+  }
+  COMMISSION {
+    uuid id PK
+    uuid tenant_id FK
+    uuid collaborator_id FK
+    uuid order_item_id FK
+    uuid rule_id FK
+    uuid settlement_id FK "nullable"
+    numeric amount
+  }
+  TIP {
+    uuid id PK
+    uuid tenant_id FK
+    uuid collaborator_id FK
+    numeric amount
+  }
+  ADVANCE {
+    uuid id PK
+    uuid tenant_id FK
+    uuid collaborator_id FK
+    numeric amount
+    uuid settlement_id FK "nullable"
+  }
+  SETTLEMENT {
+    uuid id PK
+    uuid tenant_id FK
+    uuid collaborator_id FK
+    date period_start
+    date period_end
+    numeric total "comisiones + propinas - adelantos"
+  }

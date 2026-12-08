@@ -1,0 +1,46 @@
+---
+title: "POS - Apertura, cobro mixto, SUNAT y cierre con arqueo"
+---
+flowchart TD
+  A(["Inicio de turno"]) --> B{"¿Terminal con sesión abierta?"}
+  B -- "No" --> C["Abrir caja: declarar fondo"]
+  B -- "Sí" --> D
+  C --> D["Caja abierta"]
+
+  D --> E{"¿Origen de la venta?"}
+  E -- "OS en estado Listo" --> F["Cargar ítems de la OS"]
+  E -- "Mostrador" --> G["Elegir productos del catálogo"]
+  F --> H
+  G --> H{"¿Tipo de comprobante?"}
+  H -- "Factura" --> I["Exigir RUC válido"]
+  H -- "Boleta" --> J{"¿Supera monto límite legal?"}
+  J -- "Sí" --> K["Exigir DNI"]
+  J -- "No" --> L
+  I --> L
+  K --> L{"¿Descuento sobre umbral?"}
+  L -- "Sí" --> M["Aprobación de MGR u OWN"]
+  L -- "No" --> N
+  M --> N["Registrar pagos: efectivo, Yape, Plin, tarjeta, transferencia"]
+  N --> O{"¿Suma de pagos = total?"}
+  O -- "No" --> N
+  O -- "Sí, con vuelto en efectivo" --> P["Asignar correlativo de la serie del terminal"]
+  O -- "Crédito aprobado" --> P
+  P --> Q{"¿Hay conexión?"}
+  Q -- "Sí" --> R["Enviar a OSE/PSE"]
+  Q -- "No" --> S["Encolar envío - alerta si se acerca el plazo"]
+  S -. "Al reconectar" .-> R
+  R --> T{"¿Respuesta CDR?"}
+  T -- "Aceptado" --> U["Comprobante aceptado"]
+  T -- "Rechazado" --> V["Revisión por MGR: corregir y reemitir"]
+  U --> W["Entregar comprobante y marcar OS Entregado"]
+  W --> D
+
+  D --> X["Movimiento de caja: ingreso o egreso con categoría"]
+  X --> D
+
+  D --> Y{"¿Fin de turno?"}
+  Y -- "Sí" --> Z{"¿Hay conexión y cero cobros por sincronizar?"}
+  Z -- "No" --> D
+  Z -- "Sí" --> AA["Arqueo por método de pago"]
+  AA --> AB["Calcular diferencia vs esperado"]
+  AB --> AC(["Caja cerrada con responsable y diferencia"])

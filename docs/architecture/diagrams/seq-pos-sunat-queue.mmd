@@ -1,0 +1,67 @@
+---
+title: "Secuencia - cobro mixto, correlativo local, outbox y envío a OSE/PSE"
+---
+sequenceDiagram
+  autonumber
+  actor CSH as Cajero
+  participant P as PWA del terminal
+  participant L as SQLite local
+  participant API as API Hono
+  participant PG as PostgreSQL
+  participant D as Outbox dispatcher
+  participant Q as Redis queue BullMQ
+  participant W as Worker sunat-send
+  participant OSE as OSE o PSE
+
+  CSH->>P: Cobra la OS con efectivo y Yape
+  P->>P: Valida suma de pagos igual al total
+  P->>L: Transacción local
+  Note over P,L: Correlativo = último + 1 de la serie B002, venta, pagos y comprobante Emitido local
+  P-->>CSH: Representación impresa con estado pendiente
+
+  alt Sin conexión
+    Note over P,L: Comandos en cola, el terminal sigue cobrando
+  end
+
+  P->>API: Sube IssueDocument con RegisterPayment
+  API->>PG: BEGIN
+  API->>PG: Verifica correlativo igual a last_number + 1
+  alt Hueco o repetición
+    API->>PG: Rechaza y registra alerta para OWN
+  else Correlativo válido
+    API->>PG: Guarda venta, pagos, comprobante Encolado
+    API->>PG: INSERT outbox con topic sunat-send
+  end
+  API->>PG: COMMIT
+  API-->>P: Resultado
+
+  loop Cada pocos segundos
+    D->>PG: Lee outbox no despachado
+    alt Redis queue disponible
+      D->>Q: add job con jobId = id del comprobante
+      D->>PG: Marca dispatched_at
+    else Redis queue caído
+      Note over D,PG: El outbox acumula y se reintenta luego
+    end
+  end
+
+  Q->>W: Entrega job
+  W->>PG: Marca Enviando
+  W->>OSE: Envía comprobante
+  alt Aceptado
+    OSE-->>W: CDR aceptado
+    W->>PG: Marca Aceptado y guarda CDR, XML y PDF
+  else Rechazado
+    OSE-->>W: CDR rechazado
+    W->>PG: Marca Rechazado y alerta al MGR
+  else Timeout o 5xx
+    OSE-->>W: Error transitorio
+    W->>Q: Reintento con backoff exponencial
+  end
+
+  par Monitor de plazos
+    Q->>W: Job repetible sunat-deadline-monitor
+    W->>PG: Busca comprobantes pendientes cerca del plazo legal
+    W->>PG: Crea alerta para la sucursal
+  end
+  Note over PG,P: PowerSync propaga el estado SUNAT al terminal

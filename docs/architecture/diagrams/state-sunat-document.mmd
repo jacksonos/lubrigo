@@ -1,0 +1,35 @@
+---
+title: "Estados del comprobante electrónico"
+---
+stateDiagram-v2
+  state "Emitido local" as EmitidoLocal
+  state "Encolado" as Encolado
+  state "Enviando" as Enviando
+  state "Aceptado" as Aceptado
+  state "Aceptado con observaciones" as Observado
+  state "Rechazado" as Rechazado
+  state "Error transitorio" as ErrorTransitorio
+  state "En anulación" as EnAnulacion
+  state "Anulado" as Anulado
+
+  [*] --> EmitidoLocal : IssueDocument [correlativo = último + 1 de la serie del terminal]
+  EmitidoLocal --> Encolado : comando aplicado en la API y fila en outbox
+  Encolado --> Enviando : worker sunat-send toma el job
+  Enviando --> Aceptado : CDR aceptado
+  Enviando --> Observado : CDR con observaciones
+  Enviando --> Rechazado : CDR rechazado
+  Enviando --> ErrorTransitorio : timeout o error 5xx de la OSE/PSE
+  ErrorTransitorio --> Encolado : reintento con backoff
+  ErrorTransitorio --> Rechazado : reintentos agotados y error definitivo
+  Rechazado --> [*] : corregir y emitir nuevo comprobante - correlativo según OQ-013
+  Aceptado --> EnAnulacion : IssueCreditNote o baja [online - RN-025]
+  Observado --> EnAnulacion : IssueCreditNote o baja [online - RN-025]
+  EnAnulacion --> Anulado : NC o baja aceptada
+  EnAnulacion --> Aceptado : NC o baja rechazada
+  Aceptado --> [*]
+  Observado --> [*]
+  Anulado --> [*]
+
+  note right of Encolado
+    sunat-deadline-monitor alerta si se acerca el plazo legal - RN-026.
+  end note

@@ -1,0 +1,40 @@
+C4Container
+  title C4 Nivel 2 - Contenedores de LubriFlow
+
+  Person(staff, "Personal del taller", "Tablets, PC y móviles")
+  Person(cus, "Cliente final", "Navegador móvil")
+
+  System_Boundary(lfb, "LubriFlow") {
+    Container(pwa, "PWA", "React, Vite, Service Worker", "UI del personal y vista pública de seguimiento")
+    ContainerDb(sqlite, "BD local", "SQLite WASM sobre OPFS", "Datos de los buckets del dispositivo y cola de comandos")
+    Container(api, "API", "Node, Hono", "Aplica comandos, endpoints online, SSE, emite tokens")
+    Container(worker, "Workers", "Node, BullMQ", "SUNAT, notificaciones, cron, agregados")
+    Container(ps, "PowerSync Service", "PowerSync", "Replica Postgres a dispositivos por buckets")
+    ContainerDb(pg, "PostgreSQL", "Postgres con RLS y replicación lógica", "Fuente de verdad, command_log, outbox")
+    ContainerDb(rcache, "Redis cache", "Redis allkeys-lru", "Caché, rate limit, locks, pub/sub")
+    ContainerDb(rqueue, "Redis queue", "Redis noeviction con AOF", "Colas BullMQ")
+    ContainerDb(s3, "Almacenamiento de objetos", "S3-compatible", "Fotos, logos, PDF y XML")
+  }
+
+  System_Ext(ose, "OSE / PSE", "Comprobantes electrónicos")
+  System_Ext(docid, "API DNI/RUC", "Consulta de documentos")
+  System_Ext(wa, "WhatsApp", "Avisos")
+
+  Rel(staff, pwa, "Usa", "HTTPS")
+  Rel(cus, pwa, "Abre el link de seguimiento", "HTTPS")
+  Rel(pwa, sqlite, "Lee y escribe local")
+  Rel(pwa, ps, "Recibe cambios en streaming", "WebSocket o HTTP")
+  Rel(pwa, api, "Sube comandos y llama endpoints online", "HTTPS JSON y SSE")
+  Rel(pwa, s3, "Sube fotos con URL firmada", "HTTPS")
+  Rel(ps, pg, "Lee el WAL", "Replicación lógica")
+  Rel(api, pg, "Lee y escribe con RLS", "SQL")
+  Rel(api, rcache, "Caché, locks, publica eventos", "RESP")
+  Rel(api, rqueue, "Despacha el outbox", "BullMQ")
+  Rel(api, docid, "Consulta", "HTTPS")
+  Rel(worker, rqueue, "Consume jobs", "BullMQ")
+  Rel(worker, pg, "Actualiza estados", "SQL")
+  Rel(worker, ose, "Envía comprobantes", "HTTPS")
+  Rel(worker, s3, "Guarda PDF y XML", "HTTPS")
+  Rel(worker, wa, "Envía avisos desde F7", "HTTPS")
+
+  UpdateLayoutConfig($c4ShapeInRow="4", $c4BoundaryInRow="1")

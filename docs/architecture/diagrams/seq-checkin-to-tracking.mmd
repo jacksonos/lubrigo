@@ -1,0 +1,66 @@
+---
+title: "Secuencia - check-in, fotos, link público y aprobación de adicionales"
+---
+sequenceDiagram
+  autonumber
+  actor CSH as Cajero
+  participant P as PWA
+  participant S3 as Almacenamiento S3
+  participant API as API Hono
+  participant PG as PostgreSQL
+  participant RC as Redis cache
+  participant WA as WhatsApp
+  actor CUS as Cliente final
+
+  CSH->>P: Check-in con km, fotos de daños y firma
+  P->>P: Genera token de 128 bits con CSPRNG
+  P->>P: Encola fotos en la cola local de adjuntos
+
+  alt Con conexión
+    P->>API: Pide URLs firmadas
+    API-->>P: URLs firmadas
+    P->>S3: PUT de cada foto
+  else Sin conexión
+    Note over P: Las fotos se suben al reconectar
+  end
+
+  P->>API: Comando CreateOrder y ConfirmCheckIn con hash del token
+  API->>PG: Guarda la OS y TRACKING_TOKEN con sha256
+  API->>RC: SET snapshot del seguimiento
+
+  CSH->>WA: Click-to-chat con el link de seguimiento
+  WA-->>CUS: Mensaje con el link
+
+  CUS->>API: GET seguimiento con token
+  opt Rate limit excedido
+    API-->>CUS: 429
+  end
+  API->>RC: GET snapshot por hash del token
+  alt Hit de caché
+    RC-->>API: Snapshot
+  else Miss o Redis caído
+    API->>PG: Lee la OS por token_hash
+    API->>RC: SET snapshot si Redis responde
+  end
+  API-->>CUS: Estado, ETA, fotos, sin datos personales
+
+  CUS->>API: Abre canal SSE
+  alt Redis disponible
+    API->>RC: SUBSCRIBE canal de la OS
+  else Redis caído
+    API-->>CUS: Indica polling cada 15 s
+  end
+
+  Note over P,API: El operario propone un adicional
+  P->>API: Comando AddExtra
+  API->>PG: Guarda el ítem con aprobación pendiente
+  API->>RC: Actualiza snapshot y PUBLISH
+  RC-)API: Evento del canal
+  API-)CUS: SSE con adicional pendiente
+
+  CUS->>API: POST aprobación del adicional
+  API->>API: Valida token vigente y que el ítem esté pendiente
+  API->>PG: Registra la aprobación con canal link
+  API->>RC: Actualiza snapshot y PUBLISH
+  API-->>CUS: Confirmado
+  Note over PG,P: PowerSync propaga la aprobación al tablero del taller

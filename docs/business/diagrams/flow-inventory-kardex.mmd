@@ -1,0 +1,38 @@
+---
+title: "Inventario - Consumo por receta, granel y conciliación de negativos"
+---
+flowchart TD
+  subgraph ENT["Entradas"]
+    E1["Recepción de compra"] --> E2["Convertir presentación a unidad base - cilindro 208 L a litros"]
+    E2 --> E3["Movimiento kardex: entrada"]
+    E3 --> E4["Recalcular costo promedio ponderado"]
+  end
+
+  subgraph SAL["Salidas"]
+    S1["Ítem de servicio en OS"] --> S2["Proponer consumo según receta"]
+    S2 --> S3["Operario confirma consumo real"]
+    S4["Venta de mostrador"] --> S5["Cantidad en presentación o fracción"]
+    S3 --> S6["Movimiento kardex: salida en unidad base"]
+    S5 --> S6
+  end
+
+  subgraph OTR["Otros movimientos"]
+    T1["Ajuste o merma con motivo - MGR u OWN"] --> T4["Movimiento kardex: ajuste"]
+    T2["Transferencia: salida en origen"] --> T3["En tránsito"]
+    T3 --> T5["Recepción en destino: entrada"]
+    T6["Conteo físico"] --> T7{"¿Difiere del sistema?"}
+    T7 -- "Sí" --> T1
+  end
+
+  S6 --> K{"¿Stock resultante menor que cero?"}
+  K -- "No" --> M{"¿Stock bajo el mínimo?"}
+  K -- "Sí - permitido offline" --> N["Alerta de conciliación a la sucursal"]
+  N --> O["MGR revisa movimientos"]
+  O --> P{"¿Causa?"}
+  P -- "Recepción no registrada" --> E1
+  P -- "Error o merma" --> T1
+  M -- "Sí" --> Q["Alerta de reposición - sugerir orden de compra"]
+  M -- "No" --> R(["Fin"])
+  E4 --> R
+  T4 --> R
+  T5 --> R

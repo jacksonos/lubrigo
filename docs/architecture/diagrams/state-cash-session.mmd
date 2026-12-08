@@ -1,0 +1,19 @@
+---
+title: "Estados de la sesión de caja"
+---
+stateDiagram-v2
+  state "Abierta" as Abierta
+  state "En arqueo" as EnArqueo
+  state "Cerrada" as Cerrada
+
+  [*] --> Abierta : OpenCashSession [terminal sin sesión abierta - RN-027] / declara fondo
+  Abierta --> Abierta : RegisterPayment / RegisterCashMovement
+  Abierta --> EnArqueo : StartCount [online y sin comandos de cobro pendientes - RN-044]
+  EnArqueo --> Abierta : CancelCount
+  EnArqueo --> Cerrada : CloseCashSession [conteo por método - RN-028] / registra diferencia y responsable
+  Cerrada --> [*]
+
+  note right of EnArqueo
+    Lock t:tenant:lock:cash:sessionId evita cierres simultáneos.
+    Durante el arqueo no se aceptan cobros en este terminal.
+  end note

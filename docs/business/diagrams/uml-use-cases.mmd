@@ -1,0 +1,56 @@
+---
+title: "Casos de uso por actor - MVP F0-F2 vs post-MVP"
+---
+flowchart LR
+  OWN["👤 Dueño - OWN"]
+  MGR["👤 Encargado - MGR"]
+  CSH["👤 Cajero - CSH"]
+  OPR["👤 Operario - OPR"]
+  CUS["👤 Cliente final - CUS"]
+  PLT["👤 Operador plataforma - PLT"]
+
+  subgraph MVP["LubriFlow - MVP F0 a F2"]
+    UC01(["UC-01 Recibir vehículo y crear OS"])
+    UC02(["UC-02 Ejecutar OS"])
+    UC03(["UC-03 Seguir OS y aprobar adicionales"])
+    UC04(["UC-04 Cobrar OS y emitir comprobante"])
+    UC05(["UC-05 Venta de mostrador"])
+    UC06(["UC-06 Abrir caja"])
+    UC07(["UC-07 Cerrar caja con arqueo"])
+    UC08(["UC-08 Anular con nota de crédito"])
+    UC09(["UC-09 Operar sin conexión y sincronizar"])
+    UCT(["Alta de tenant, sucursales y usuarios"])
+  end
+
+  subgraph POST["LubriFlow - post-MVP F3 en adelante"]
+    UC10(["UC-10 Recibir compra"])
+    UC11(["UC-11 Conciliar stock negativo"])
+    UC12(["UC-12 Marcar asistencia"])
+    UC13(["UC-13 Liquidar comisiones"])
+    UC14(["UC-14 Registrar egreso"])
+    UCR(["Ver reportes consolidados"])
+  end
+
+  CSH --- UC01
+  CSH --- UC04
+  CSH --- UC05
+  CSH --- UC06
+  CSH --- UC07
+  CSH --- UC09
+  OPR --- UC02
+  OPR --- UC09
+  OPR --- UC12
+  CUS --- UC03
+  MGR --- UC08
+  MGR --- UC10
+  MGR --- UC11
+  MGR --- UC13
+  MGR --- UC14
+  OWN --- UCT
+  OWN --- UCR
+  PLT --- UCT
+
+  UC04 -. "include" .-> UC06
+  UC05 -. "include" .-> UC06
+  UC02 -. "extend: adicional" .-> UC03
+  UC01 -. "include: genera token" .-> UC03

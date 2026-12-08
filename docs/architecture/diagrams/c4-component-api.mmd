@@ -1,0 +1,53 @@
+C4Component
+  title C4 Nivel 3 - Componentes de la API Hono y los workers BullMQ
+
+  Container(pwa, "PWA", "React", "Cliente del personal y vista pública")
+  Container(ps, "PowerSync Service", "PowerSync", "Sync a dispositivos")
+  ContainerDb(pg, "PostgreSQL", "RLS", "Fuente de verdad")
+  ContainerDb(rcache, "Redis cache", "Redis", "Caché, locks, pub/sub")
+  ContainerDb(rqueue, "Redis queue", "Redis", "BullMQ")
+  System_Ext(ose, "OSE / PSE", "Comprobantes")
+
+  Container_Boundary(api, "API - Hono") {
+    Component(auth, "auth", "Hono module", "Login, refresh, dispositivos, PIN online, token de PowerSync")
+    Component(ingest, "sync-ingest", "Hono module", "Recibe lotes de comandos, idempotencia, orden por dispositivo")
+    Component(dispatch, "command-dispatcher", "packages/domain", "Valida reglas y enruta cada comando a su módulo")
+    Component(modops, "módulos operativos", "Hono modules", "customers-vehicles, catalog, service-orders, cash, pos-sales")
+    Component(modback, "módulos de gestión", "Hono modules", "inventory, purchasing, people, finance - F3 a F5")
+    Component(billing, "billing-sunat", "Hono module", "Series por terminal, validación de correlativos, NC y bajas online")
+    Component(tracking, "public-tracking", "Hono module", "Snapshot por token, aprobaciones, SSE")
+    Component(reports, "reports", "Hono module", "Consultas online y agregados")
+    Component(files, "files", "Hono module", "URLs firmadas S3")
+    Component(tenancy, "tenancy-admin", "Hono module", "Tenants, sucursales, terminales, usuarios, roles")
+    Component(outbox, "outbox-dispatcher", "Proceso interno", "Publica filas de outbox en BullMQ")
+  }
+
+  Container_Boundary(wk, "Workers - BullMQ") {
+    Component(wsunat, "sunat-send y sunat-summary", "BullMQ worker", "Envía a OSE/PSE con reintentos y guarda CDR")
+    Component(wdead, "sunat-deadline-monitor", "BullMQ repeatable", "Alerta de plazos")
+    Component(wnotif, "notifications", "BullMQ worker", "Avisos WhatsApp desde F7")
+    Component(wstock, "stock-reconcile", "BullMQ worker", "Alertas de stock negativo")
+    Component(wrep, "reports-aggregate", "BullMQ repeatable", "Agregados del dashboard")
+  }
+
+  Rel(pwa, auth, "Autentica", "HTTPS")
+  Rel(pwa, ingest, "Sube comandos", "HTTPS")
+  Rel(pwa, tracking, "Seguimiento público", "HTTPS y SSE")
+  Rel(pwa, reports, "Consulta", "HTTPS")
+  Rel(ingest, dispatch, "Entrega comando")
+  Rel(dispatch, modops, "Aplica")
+  Rel(dispatch, modback, "Aplica")
+  Rel(dispatch, billing, "Aplica venta y comprobante")
+  Rel(modops, pg, "Escribe y registra outbox", "SQL")
+  Rel(billing, pg, "Escribe y registra outbox", "SQL")
+  Rel(modops, rcache, "Invalida caché y publica eventos", "RESP")
+  Rel(tracking, rcache, "Lee snapshot y se suscribe", "RESP")
+  Rel(tracking, pg, "Fallback de lectura", "SQL")
+  Rel(outbox, pg, "Lee pendientes", "SQL")
+  Rel(outbox, rqueue, "Encola", "BullMQ")
+  Rel(wsunat, rqueue, "Consume", "BullMQ")
+  Rel(wsunat, ose, "Envía", "HTTPS")
+  Rel(wsunat, pg, "Actualiza estado SUNAT", "SQL")
+  Rel(ps, pg, "Replica", "WAL")
+
+  UpdateLayoutConfig($c4ShapeInRow="4", $c4BoundaryInRow="1")

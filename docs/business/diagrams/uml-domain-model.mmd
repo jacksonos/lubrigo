@@ -1,0 +1,152 @@
+---
+title: "Modelo de dominio conceptual - entidades y relaciones clave"
+---
+classDiagram
+  direction LR
+
+  class Tenant {
+    ruc
+    razonSocial
+    plan
+  }
+  class Sucursal {
+    nombre
+    direccion
+  }
+  class Terminal {
+    nombre
+  }
+  class Bahia {
+    nombre
+    tipo
+  }
+  class Usuario {
+    email
+    rolPorSucursal
+  }
+  class Colaborador {
+    nombre
+    rol
+    pin
+  }
+  class Cliente {
+    tipoDoc
+    numeroDoc
+    nombre
+    telefono
+  }
+  class Vehiculo {
+    placa
+    tipo
+    marca
+    modelo
+    anio
+    kmUltimo
+  }
+  class Servicio {
+    nombre
+  }
+  class Producto {
+    nombre
+    unidadBase
+    fraccionable
+  }
+  class Combo {
+    nombre
+    precio
+  }
+  class PrecioServicio {
+    tipoVehiculo
+    precio
+  }
+  class RecetaConsumo {
+    cantidadEstandar
+  }
+  class OrdenServicio {
+    estado
+    km
+    combustible
+    tokenSeguimiento
+  }
+  class ItemOS {
+    precioCongelado
+    cantidad
+    esAdicional
+    aprobacion
+  }
+  class ConsumoReal {
+    cantidad
+  }
+  class Venta {
+    total
+  }
+  class Pago {
+    metodo
+    monto
+    referencia
+  }
+  class Comprobante {
+    tipo
+    serie
+    correlativo
+    estadoSunat
+  }
+  class Serie {
+    tipo
+    codigo
+    ultimoCorrelativo
+  }
+  class SesionCaja {
+    fondo
+    estado
+    diferencia
+  }
+  class MovimientoCaja {
+    tipo
+    categoria
+    monto
+  }
+  class MovimientoKardex {
+    tipo
+    cantidadBase
+    costoUnitario
+  }
+  class Comision {
+    monto
+  }
+  class Marcacion {
+    tipo
+    metodo
+  }
+
+  Tenant "1" --> "*" Sucursal
+  Tenant "1" --> "*" Usuario
+  Tenant "1" --> "*" Cliente
+  Sucursal "1" --> "*" Terminal
+  Sucursal "1" --> "*" Bahia
+  Sucursal "1" --> "*" Colaborador
+  Cliente "*" --> "*" Vehiculo : conduce
+  Servicio "1" --> "*" PrecioServicio
+  Servicio "1" --> "*" RecetaConsumo
+  RecetaConsumo "*" --> "1" Producto
+  Combo "1" --> "*" Servicio
+  Combo "1" --> "*" Producto
+  Vehiculo "1" --> "*" OrdenServicio
+  OrdenServicio "1" --> "*" ItemOS
+  OrdenServicio "*" --> "0..1" Bahia
+  OrdenServicio "*" --> "*" Colaborador : asignado
+  ItemOS "1" --> "*" ConsumoReal
+  ConsumoReal "*" --> "1" Producto
+  OrdenServicio "1" --> "0..1" Venta
+  Venta "1" --> "*" Pago
+  Venta "1" --> "1" Comprobante
+  Comprobante "*" --> "1" Serie
+  Serie "*" --> "1" Terminal
+  Terminal "1" --> "*" SesionCaja
+  SesionCaja "1" --> "*" Pago
+  SesionCaja "1" --> "*" MovimientoCaja
+  Producto "1" --> "*" MovimientoKardex
+  MovimientoKardex "*" --> "1" Sucursal
+  Colaborador "1" --> "*" Comision
+  ItemOS "1" --> "*" Comision
+  Colaborador "1" --> "*" Marcacion

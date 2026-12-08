@@ -1,0 +1,38 @@
+---
+title: "Máquina de estados de la Orden de Servicio"
+---
+stateDiagram-v2
+  state "Recibido" as Recibido
+  state "En cola" as EnCola
+  state "En proceso" as EnProceso
+  state "Control de calidad" as ControlCalidad
+  state "Listo" as Listo
+  state "Entregado" as Entregado
+  state "Cancelado" as Cancelado
+
+  [*] --> Recibido : CreateOrder - placa y tipo de vehículo
+  Recibido --> EnCola : ConfirmCheckIn [km registrado y fotos de daños - RN-012]
+  EnCola --> EnProceso : StartWork [operario y bahía asignados - RN-013]
+  EnProceso --> EnProceso : AddExtra / ApproveExtra / RecordConsumption
+  EnProceso --> ControlCalidad : SubmitForQC
+  ControlCalidad --> EnProceso : RejectQC [observaciones]
+  ControlCalidad --> Listo : PassQC [sin adicionales pendientes de ejecutar]
+  Listo --> Entregado : Deliver [pagada o crédito aprobado - RN-015]
+
+  Recibido --> Cancelado : CancelOrder [motivo y rol OWN o MGR - RN-017]
+  EnCola --> Cancelado : CancelOrder [motivo y rol OWN o MGR]
+  EnProceso --> Cancelado : CancelOrder [motivo, consumo según OQ-009]
+  ControlCalidad --> Cancelado : CancelOrder [motivo, consumo según OQ-009]
+  Listo --> Cancelado : CancelOrder [sin venta emitida]
+
+  Entregado --> [*]
+  Cancelado --> [*]
+
+  note right of EnProceso
+    Adicional pendiente no bloquea el trabajo aprobado.
+    Timer por etapa en ORDER_STATUS_EVENT.
+  end note
+  note right of Entregado
+    Inmutable salvo notas - RN-016.
+    Efectos: comisión F4, stock F3, próximo mantenimiento.
+  end note
