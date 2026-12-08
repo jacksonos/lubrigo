@@ -37,7 +37,8 @@ export default defineConfig({
   ],
   server: { port: 5173, strictPort: true, proxy: { '/api': { target: api, changeOrigin: false } } },
   preview: { port: 4173, strictPort: true, proxy: { '/api': { target: api, changeOrigin: false } } },
-  optimizeDeps: { exclude: ['@powersync/web'] },
+  // Workspace packages are source: never pre-bundle them (stale schema otherwise).
+  optimizeDeps: { exclude: ['@powersync/web', '@lubriflow/sync', '@lubriflow/domain'] },
   worker: { format: 'es' },
   build: { target: 'es2022' },
 });

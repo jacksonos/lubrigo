@@ -132,3 +132,52 @@ export function command(
     clientTs: extra.clientTs ?? new Date().toISOString(),
   };
 }
+
+/** Seeds a small catalog via the REST API: one lube service with prices, one oil, a bay and an operator. */
+export async function seedCatalog(app: App, token: string, branchId: string) {
+  const call = api(app, token, branchId);
+  const svc = (await (
+    await call.post('/api/catalog/services', {
+      name: 'Cambio de aceite',
+      line: 'lube',
+      standardMinutes: 30,
+      intervalKm: 5000,
+      intervalDays: 180,
+    })
+  ).json()) as { id: string };
+  await call.put(`/api/catalog/services/${svc.id}/prices`, {
+    branchId,
+    prices: [
+      { vehicleType: 'car', priceCents: 12000 },
+      { vehicleType: 'suv', priceCents: 15000 },
+    ],
+  });
+  const oil = (await (
+    await call.post('/api/catalog/products', {
+      name: 'Aceite 10W-40',
+      category: 'oil',
+      baseUnit: 'L',
+      fractionable: true,
+      viscosity: '10W-40',
+    })
+  ).json()) as { id: string };
+  await call.put(`/api/catalog/products/${oil.id}/price`, { branchId, priceCents: 3500 });
+  await call.put(`/api/catalog/services/${svc.id}/recipe`, { items: [{ productId: oil.id, qtyBase: 4 }] });
+  const wash = (await (
+    await call.post('/api/catalog/services', { name: 'Lavado full', line: 'wash', standardMinutes: 40 })
+  ).json()) as { id: string };
+  await call.put(`/api/catalog/services/${wash.id}/prices`, {
+    branchId,
+    prices: [{ vehicleType: 'car', priceCents: 3000 }],
+  });
+  const bay = (await (await call.post('/api/admin/bays', { branchId, name: 'Rampa 1', kind: 'lube' })).json()) as {
+    id: string;
+  };
+  const bay2 = (await (await call.post('/api/admin/bays', { branchId, name: 'Rampa 2', kind: 'lube' })).json()) as {
+    id: string;
+  };
+  const op = (await (await call.post('/api/admin/collaborators', { fullName: 'Op Uno', pin: '1234' })).json()) as {
+    id: string;
+  };
+  return { serviceId: svc.id, oilId: oil.id, washId: wash.id, bayId: bay.id, bay2Id: bay2.id, operatorId: op.id };
+}

@@ -38,3 +38,77 @@ streams:
   alerts:
     auto_subscribe: true
     query: SELECT * FROM alert WHERE tenant_id = auth.parameter('tenant_id') AND branch_id IN auth.parameter('branch_ids') AND resolved_at IS NULL
+
+  # ---- F1: customers, vehicles, catalog ----
+  customers:
+    auto_subscribe: true
+    query: SELECT * FROM customer WHERE tenant_id = auth.parameter('tenant_id')
+
+  vehicles:
+    auto_subscribe: true
+    query: SELECT * FROM vehicle WHERE tenant_id = auth.parameter('tenant_id')
+
+  vehicle_drivers:
+    auto_subscribe: true
+    query: SELECT * FROM vehicle_driver WHERE tenant_id = auth.parameter('tenant_id')
+
+  services:
+    auto_subscribe: true
+    query: SELECT * FROM service WHERE tenant_id = auth.parameter('tenant_id')
+
+  service_prices:
+    auto_subscribe: true
+    query: SELECT * FROM service_price WHERE tenant_id = auth.parameter('tenant_id') AND branch_id IN auth.parameter('branch_ids')
+
+  products:
+    auto_subscribe: true
+    query: SELECT * FROM product WHERE tenant_id = auth.parameter('tenant_id')
+
+  product_prices:
+    auto_subscribe: true
+    query: SELECT * FROM product_price WHERE tenant_id = auth.parameter('tenant_id') AND branch_id IN auth.parameter('branch_ids')
+
+  service_recipes:
+    auto_subscribe: true
+    query: SELECT * FROM service_recipe WHERE tenant_id = auth.parameter('tenant_id')
+
+  combos:
+    auto_subscribe: true
+    query: SELECT * FROM combo WHERE tenant_id = auth.parameter('tenant_id')
+
+  combo_items:
+    auto_subscribe: true
+    query: SELECT * FROM combo_item WHERE tenant_id = auth.parameter('tenant_id')
+
+  combo_prices:
+    auto_subscribe: true
+    query: SELECT * FROM combo_price WHERE tenant_id = auth.parameter('tenant_id') AND branch_id IN auth.parameter('branch_ids')
+
+  checklist_templates:
+    auto_subscribe: true
+    query: SELECT * FROM checklist_template WHERE tenant_id = auth.parameter('tenant_id') AND active = true
+
+  # ---- F1: service orders (open + last 30 days via sync_active) ----
+  orders:
+    auto_subscribe: true
+    query: SELECT * FROM service_order WHERE tenant_id = auth.parameter('tenant_id') AND branch_id IN auth.parameter('branch_ids') AND sync_active = true
+
+  order_items:
+    auto_subscribe: true
+    query: SELECT * FROM service_order_item WHERE tenant_id = auth.parameter('tenant_id') AND branch_id IN auth.parameter('branch_ids') AND sync_active = true
+
+  order_assignments:
+    auto_subscribe: true
+    query: SELECT * FROM order_assignment WHERE tenant_id = auth.parameter('tenant_id') AND branch_id IN auth.parameter('branch_ids') AND sync_active = true
+
+  order_status_events:
+    auto_subscribe: true
+    query: SELECT * FROM order_status_event WHERE tenant_id = auth.parameter('tenant_id') AND branch_id IN auth.parameter('branch_ids') AND sync_active = true
+
+  order_photos:
+    auto_subscribe: true
+    query: SELECT * FROM order_photo WHERE tenant_id = auth.parameter('tenant_id') AND branch_id IN auth.parameter('branch_ids') AND sync_active = true
+
+  item_consumptions:
+    auto_subscribe: true
+    query: SELECT * FROM item_consumption WHERE tenant_id = auth.parameter('tenant_id') AND branch_id IN auth.parameter('branch_ids') AND sync_active = true

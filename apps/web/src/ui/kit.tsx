@@ -204,6 +204,7 @@ export function useAction<A extends unknown[]>(fn: (...a: A) => Promise<unknown>
       await fn(...a);
       return true;
     } catch (e) {
+      console.error(e);
       setError(toMessage(e));
       return false;
     } finally {

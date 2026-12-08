@@ -59,3 +59,6 @@ export async function disconnectAndClear() {
   cached = null;
   await db.disconnectAndClear();
 }
+
+// Dev/E2E inspection hook.
+if (import.meta.env.DEV) (window as unknown as { __lfdb: typeof db }).__lfdb = db;

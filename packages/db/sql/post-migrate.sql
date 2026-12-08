@@ -10,7 +10,7 @@ DECLARE
     'tenant', 'branch', 'collaborator', 'bay', 'terminal', 'device', 'user_branch_role', 'app_user_public',
     'command_log', 'alert',
     'customer', 'vehicle', 'vehicle_driver', 'service', 'service_price', 'product', 'product_price',
-    'service_recipe', 'combo', 'combo_item', 'checklist_template',
+    'service_recipe', 'combo', 'combo_item', 'combo_price', 'checklist_template',
     'service_order', 'service_order_item', 'order_assignment', 'order_status_event', 'order_photo', 'item_consumption',
     'sale', 'sale_line', 'payment', 'cash_session', 'cash_movement', 'document_series', 'electronic_document',
     'product_presentation', 'stock_balance', 'stock_movement', 'stock_transfer', 'stock_transfer_line',
@@ -111,3 +111,36 @@ ALTER FUNCTION outbox_mark_dispatched(uuid[]) OWNER TO lubriflow_definer;
 ALTER FUNCTION outbox_oldest_pending_age() OWNER TO lubriflow_definer;
 REVOKE ALL ON FUNCTION outbox_pending(int), outbox_mark_dispatched(uuid[]), outbox_oldest_pending_age() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION outbox_pending(int), outbox_mark_dispatched(uuid[]), outbox_oldest_pending_age() TO lubriflow_app;
+
+-- Public tracking (RN-018): resolves a token hash to its order without knowing the tenant.
+GRANT SELECT ON service_order, service_order_item, order_photo, branch, tenant, vehicle, bay TO lubriflow_definer;
+CREATE OR REPLACE FUNCTION tracking_find_order(p_hash text)
+RETURNS TABLE (order_id uuid, tenant_id uuid)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT o.id, o.tenant_id FROM service_order o WHERE o.tracking_token_hash = p_hash
+$$;
+ALTER FUNCTION tracking_find_order(text) OWNER TO lubriflow_definer;
+REVOKE ALL ON FUNCTION tracking_find_order(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION tracking_find_order(text) TO lubriflow_app;
+
+-- Orders outside the 30-day window (and closed) leave devices (supuesto OQ-007).
+GRANT UPDATE ON service_order, service_order_item, order_assignment, order_status_event, order_photo, item_consumption TO lubriflow_definer;
+CREATE OR REPLACE FUNCTION orders_close_sync_window(p_days int)
+RETURNS int LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public AS $$
+DECLARE n int;
+BEGIN
+  CREATE TEMP TABLE _old ON COMMIT DROP AS
+    SELECT id FROM service_order
+    WHERE sync_active AND status IN ('delivered', 'cancelled') AND updated_at < now() - make_interval(days => p_days);
+  UPDATE service_order SET sync_active = false WHERE id IN (SELECT id FROM _old);
+  GET DIAGNOSTICS n = ROW_COUNT;
+  UPDATE service_order_item SET sync_active = false WHERE order_id IN (SELECT id FROM _old);
+  UPDATE order_assignment SET sync_active = false WHERE order_id IN (SELECT id FROM _old);
+  UPDATE order_status_event SET sync_active = false WHERE order_id IN (SELECT id FROM _old);
+  UPDATE order_photo SET sync_active = false WHERE order_id IN (SELECT id FROM _old);
+  UPDATE item_consumption SET sync_active = false WHERE order_id IN (SELECT id FROM _old);
+  RETURN n;
+END $$;
+ALTER FUNCTION orders_close_sync_window(int) OWNER TO lubriflow_definer;
+REVOKE ALL ON FUNCTION orders_close_sync_window(int) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION orders_close_sync_window(int) TO lubriflow_app;
