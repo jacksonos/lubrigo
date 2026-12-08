@@ -1,0 +1,18 @@
+config:
+  edition: 3
+
+streams:
+  # Orders of the branches in the device token, never across tenants.
+  branch_orders:
+    auto_subscribe: true
+    query: SELECT * FROM service_order WHERE tenant_id = auth.parameter('tenant_id') AND branch_id IN auth.parameter('branch_ids')
+
+  # Results of the commands this device sent (applied or rejected).
+  device_commands:
+    auto_subscribe: true
+    query: SELECT * FROM command_log WHERE tenant_id = auth.parameter('tenant_id') AND device_id = auth.parameter('device_id')
+
+  # Tenant-wide vehicle directory (S6 sizing test).
+  tenant_vehicles:
+    auto_subscribe: true
+    query: SELECT * FROM vehicle WHERE tenant_id = auth.parameter('tenant_id')

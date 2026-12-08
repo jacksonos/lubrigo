@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://unpkg.com/@powersync/service-schema@latest/json-schema/powersync-config.json
+replication:
+  connections:
+    - type: postgresql
+      uri: postgresql://powersync_role:powersync_role@postgres:5432/lubriflow_spike
+      sslmode: disable
+
+storage:
+  type: postgresql
+  uri: postgresql://powersync_storage_user:powersync_storage@postgres:5432/powersync_storage
+  sslmode: disable
+
+port: 8080
+
+sync_config:
+  path: sync-config.yaml
+
+client_auth:
+  # The spike API serves its public key here; it listens on the host.
+  jwks_uri: http://host.docker.internal:18787/jwks
+  audience: ["powersync"]
+
+telemetry:
+  disable_telemetry_sharing: true
+
+system:
+  logging:
+    level: info
+    format: text

@@ -64,6 +64,7 @@ Cómo usarlo: busca tu tarea en "Rutas por tarea" y lee **solo** esos archivos. 
 | [adr/ADR-002-command-event-writes.md](./architecture/adr/ADR-002-command-event-writes.md) | Escrituras como comandos idempotentes | Defines un comando nuevo |
 | [adr/ADR-003-sunat-series-per-terminal.md](./architecture/adr/ADR-003-sunat-series-per-terminal.md) | Series por terminal y envío encolado | Trabajas en facturación electrónica |
 | [adr/ADR-004-redis-ephemeral-and-queues.md](./architecture/adr/ADR-004-redis-ephemeral-and-queues.md) | Redis efímero en dos instancias y outbox | Cuestionas el uso de Redis o agregas una cola |
+| [spikes/spike-powersync.md](./architecture/spikes/spike-powersync.md) | Resultados del spike de sync (S1–S7) y hallazgos H1–H10 | Trabajas en sync, el conector de subida o el service worker; o vas a cerrar S7 |
 | [diagrams/c4-context.mmd](./architecture/diagrams/c4-context.mmd) | C4 N1: sistema, actores, externos | Necesitas el panorama de integraciones |
 | [diagrams/c4-container.mmd](./architecture/diagrams/c4-container.mmd) | C4 N2: PWA, SQLite, PowerSync, API, Postgres, Redis, S3 | Configuras infraestructura o despliegue |
 | [diagrams/c4-component-api.mmd](./architecture/diagrams/c4-component-api.mmd) | C4 N3: módulos de la API y workers | Creas un módulo de la API o un worker |

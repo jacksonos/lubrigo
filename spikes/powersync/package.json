@@ -1,0 +1,39 @@
+{
+  "name": "spike-powersync",
+  "private": true,
+  "type": "module",
+  "description": "Disposable spike for ADR-001 (F0 stage 0). Not reused in apps/.",
+  "scripts": {
+    "infra:up": "docker compose -f infra/docker-compose.yml up -d --wait",
+    "infra:down": "docker compose -f infra/docker-compose.yml down",
+    "infra:reset": "docker compose -f infra/docker-compose.yml down -v",
+    "api": "node --watch api/server.ts",
+    "web": "vite --config web/vite.config.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "e2e": "playwright test -c e2e/playwright.config.ts",
+    "seed:perf": "docker compose -f infra/docker-compose.yml exec -T postgres psql -v ON_ERROR_STOP=1 -U postgres -f /seed/seed-perf.sql",
+    "db:vehicle": "docker compose -f infra/docker-compose.yml exec -T postgres psql -v ON_ERROR_STOP=1 -U postgres -f /docker-entrypoint-initdb.d/02-vehicle.sql"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@journeyapps/wa-sqlite": "^2.0.10",
+    "@powersync/react": "^2.3.1",
+    "@powersync/web": "^2.7.1",
+    "hono": "5.0.0-rc.1",
+    "jose": "^6.3.0",
+    "postgres": "^4.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "uuidv7": "^1.2.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}
