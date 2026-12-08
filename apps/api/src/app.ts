@@ -7,6 +7,10 @@ import { isPublic } from './http/security.ts';
 import { authRoutes } from './auth/routes.ts';
 import { syncRoutes } from './sync/routes.ts';
 import { adminRoutes } from './modules/admin/routes.ts';
+import { catalogRoutes } from './modules/catalog/routes.ts';
+import { lookupRoutes } from './modules/lookup/routes.ts';
+import { fileRoutes } from './modules/files/routes.ts';
+import { trackingRoutes } from './modules/tracking/routes.ts';
 import './modules/index.ts';
 
 export function createApp(deps: Deps) {
@@ -33,6 +37,10 @@ export function createApp(deps: Deps) {
   app.route('/api/auth', authRoutes);
   app.route('/api/sync', syncRoutes);
   app.route('/api/admin', adminRoutes);
+  app.route('/api/catalog', catalogRoutes);
+  app.route('/api/lookup', lookupRoutes);
+  app.route('/api/files', fileRoutes);
+  app.route('/api/public', trackingRoutes);
 
   app.onError((err, c) => {
     if (err instanceof HTTPException) {

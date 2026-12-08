@@ -8,6 +8,7 @@ import { Layout } from './ui/Layout.tsx';
 import { Login } from './pages/Login.tsx';
 import { SelectBranch } from './pages/SelectBranch.tsx';
 import { Empty } from './ui/kit.tsx';
+import { TvMode } from './features/board/TvMode.tsx';
 
 export function App() {
   const path = usePath();
@@ -16,7 +17,7 @@ export function App() {
   const branchId = sessionStore.use((s) => s.branchId);
 
   if (booting) return <div className="flex h-full items-center justify-center text-slate-500">Cargando…</div>;
-  if (path.startsWith('/t/') || path.startsWith('/tv/')) return <PublicRoute path={path} />;
+  if (path.startsWith('/t/')) return <PublicRoute path={path} />;
   if (!session) {
     if (path !== '/login') queueMicrotask(() => navigate('/login', true));
     return <Login />;
@@ -25,6 +26,8 @@ export function App() {
     <PowerSyncContext.Provider value={db}>
       {!branchId || path === '/select-branch' ? (
         <SelectBranch />
+      ) : path === '/tv' ? (
+        <TvMode />
       ) : (
         <Layout>
           <Routed path={path} />

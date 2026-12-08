@@ -6,3 +6,4 @@ export * from './order.ts';
 export * from './commands.ts';
 export { uuidv7 } from 'uuidv7';
 export * from './settings.ts';
+export * from './operations.ts';

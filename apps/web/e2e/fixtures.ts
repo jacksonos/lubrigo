@@ -92,3 +92,59 @@ export async function relogin(tab: Tablet, t: Tenant) {
   await tab.page.getByTestId('login').click();
   await expect(tab.page.getByTestId('connection')).toHaveText('En línea');
 }
+
+/** Catalog for operations tests: a lube service and a wash service priced for cars, a bay and an operator. */
+export async function seedOperations(t: Tenant) {
+  const call = await ownerApi(t);
+  const svc = await call<{ id: string }>('/api/catalog/services', {
+    name: 'Cambio de aceite',
+    line: 'lube',
+    standardMinutes: 30,
+    intervalKm: 5000,
+  });
+  await call(
+    `/api/catalog/services/${svc.id}/prices`,
+    { branchId: t.branchId, prices: [{ vehicleType: 'car', priceCents: 12000 }] },
+    'PUT',
+  );
+  const wash = await call<{ id: string }>('/api/catalog/services', {
+    name: 'Lavado full',
+    line: 'wash',
+    standardMinutes: 40,
+  });
+  await call(
+    `/api/catalog/services/${wash.id}/prices`,
+    { branchId: t.branchId, prices: [{ vehicleType: 'car', priceCents: 3000 }] },
+    'PUT',
+  );
+  const oil = await call<{ id: string }>('/api/catalog/products', {
+    name: 'Aceite 20W-50',
+    category: 'oil',
+    baseUnit: 'L',
+    fractionable: true,
+  });
+  await call(`/api/catalog/products/${oil.id}/price`, { branchId: t.branchId, priceCents: 3000 }, 'PUT');
+  await call('/api/admin/bays', { branchId: t.branchId, name: 'Rampa 1', kind: 'lube' });
+  await call('/api/admin/collaborators', { fullName: 'Luis Operario', pin: '1357' });
+  return { call, serviceId: svc.id, washId: wash.id, oilId: oil.id };
+}
+
+/** Runs the reception wizard for a new car with a DNI customer and the first service. */
+export async function receive(page: Page, plate: string, opts: { service?: string; km?: string } = {}) {
+  await page.getByRole('navigation').getByRole('link', { name: 'Recepción' }).click();
+  await page.getByTestId('plate').fill(plate);
+  await page.getByTestId('vehicle-type').selectOption('car');
+  await page.getByTestId('doc-number').fill('45678912');
+  await page.getByTestId('customer-name').fill('Rosa Cliente');
+  await page.getByTestId('customer-phone').fill('987654321');
+  await page.getByTestId('next').click();
+  await page.getByTestId(`sellable-${opts.service ?? 'Cambio de aceite'}`).click();
+  await page.getByTestId('next').click();
+  await page.getByTestId('km').fill(opts.km ?? '42000');
+  await page.getByTestId('next').click();
+  await page.getByTestId('create-order').click();
+  await expect(page.getByTestId('order-plate')).toHaveText(plate.replace('-', ''));
+  const url = await page.getByTestId('tracking-url').inputValue();
+  await page.getByRole('dialog').getByRole('button', { name: 'Cerrar' }).click();
+  return url;
+}

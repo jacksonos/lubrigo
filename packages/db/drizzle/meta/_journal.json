@@ -15,6 +15,13 @@
       "when": 1796733337748,
       "tag": "0001_quiet_darwin",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796734433161,
+      "tag": "0002_amusing_darkhawk",
+      "breakpoints": true
     }
   ]
 }
