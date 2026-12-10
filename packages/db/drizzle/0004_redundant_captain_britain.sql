@@ -1,0 +1,2 @@
+CREATE UNIQUE INDEX "document_series_active_uq" ON "document_series" USING btree ("terminal_id","doc_type") WHERE "document_series"."active";--> statement-breakpoint
+CREATE UNIQUE INDEX "electronic_document_modifies_uq" ON "electronic_document" USING btree ("modifies_id") WHERE "electronic_document"."modifies_id" is not null and "electronic_document"."sunat_status" not in ('rejected', 'voided');

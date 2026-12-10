@@ -10,7 +10,8 @@ import { body } from '../../http/validate.ts';
 import { hashSecret } from '../../auth/passwords.ts';
 import { revokeUserSessions } from '../../auth/session.ts';
 
-const { tenant, branch, bay, terminal, appUser, userBranchRole, collaborator, device, refreshToken } = schema;
+const { tenant, branch, bay, terminal, documentSeries, appUser, userBranchRole, collaborator, device, refreshToken } =
+  schema;
 
 const Pin = z.string().regex(/^\d{4,6}$/, 'PIN de 4 a 6 dígitos');
 const RoleAssignment = z.object({ branchId: z.uuid(), role: z.enum(ROLES) });
@@ -98,6 +99,69 @@ export const adminRoutes = new Hono<Env>()
         .returning(),
     );
     return c.json(row, 201);
+  })
+
+  .post('/series', requireCap('branch.manage', 'tenant'), async (c) => {
+    const { db, cache } = c.get('deps');
+    const a = c.get('auth');
+    const input = await body(
+      c,
+      z.object({
+        terminalId: z.uuid(),
+        docType: z.enum(['boleta', 'factura', 'nc_b', 'nc_f']),
+        code: z.string(),
+      }),
+    );
+    const re = input.docType === 'boleta' || input.docType === 'nc_b' ? /^B[A-Z0-9]{3}$/ : /^F[A-Z0-9]{3}$/;
+    if (!re.test(input.code)) httpError(422, 'VALIDATION_FAILED', 'code: invalid series code for the document type');
+    const release = await cache.lock(cache.tkey(a.tid, 'lock:series'), 10_000);
+    if (!release && cache.ready) httpError(409, 'CONFLICT', 'series are being edited');
+    try {
+      const row = await withTenant(db, a.tid, async (tx) => {
+        const [t] = await tx.select().from(terminal).where(eq(terminal.id, input.terminalId));
+        if (!t) httpError(404, 'NOT_FOUND');
+        const [taken] = await tx
+          .select({ id: documentSeries.id })
+          .from(documentSeries)
+          .where(eq(documentSeries.code, input.code));
+        if (taken) httpError(409, 'SERIES_TAKEN', 'series code already used in this tenant');
+        const [dup] = await tx
+          .select({ id: documentSeries.id })
+          .from(documentSeries)
+          .where(
+            and(
+              eq(documentSeries.terminalId, t.id),
+              eq(documentSeries.docType, input.docType),
+              eq(documentSeries.active, true),
+            ),
+          );
+        if (dup) httpError(409, 'SERIES_EXISTS', 'the terminal already has an active series of this type');
+        const [r] = await tx
+          .insert(documentSeries)
+          .values({
+            id: uuidv7(),
+            tenantId: a.tid,
+            branchId: t.branchId,
+            terminalId: t.id,
+            docType: input.docType,
+            code: input.code,
+            lastNumber: 0,
+          })
+          .returning();
+        return r;
+      });
+      return c.json(row, 201);
+    } catch (err) {
+      const e = err as { code?: string; constraint?: string };
+      if (e.code === '23505') {
+        if (e.constraint === 'document_series_active_uq')
+          httpError(409, 'SERIES_EXISTS', 'the terminal already has an active series of this type');
+        httpError(409, 'SERIES_TAKEN', 'series code already used in this tenant');
+      }
+      throw err;
+    } finally {
+      await release?.();
+    }
   })
 
   .put('/terminals/:id/device', requireCap('branch.manage', 'tenant'), async (c) => {

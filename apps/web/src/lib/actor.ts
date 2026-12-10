@@ -15,8 +15,10 @@ function readLock(id: string): LockState {
   }
 }
 
-export async function identifyOperator(collaboratorId: string, pin: string): Promise<PinOutcome> {
-  const row = await db.getOptional<{ id: string; full_name: string; role: Role; pin_hash: string | null }>(
+type CollabRow = { id: string; full_name: string; role: Role; pin_hash: string | null };
+
+async function checkPin(collaboratorId: string, pin: string): Promise<{ row: CollabRow | null; outcome: PinOutcome }> {
+  const row = await db.getOptional<CollabRow>(
     'SELECT id, full_name, role, pin_hash FROM collaborator WHERE id = ? AND active = 1',
     [collaboratorId],
   );
@@ -32,9 +34,19 @@ export async function identifyOperator(collaboratorId: string, pin: string): Pro
   }
   const { outcome, next } = evaluatePin(state, correct, policy, Date.now());
   localStorage.setItem(lockKey(collaboratorId), JSON.stringify(next));
+  return { row, outcome };
+}
+
+export async function identifyOperator(collaboratorId: string, pin: string): Promise<PinOutcome> {
+  const { row, outcome } = await checkPin(collaboratorId, pin);
   if (outcome.ok && row)
     sessionStore.set({ operator: { id: row.id, kind: 'collaborator', name: row.full_name, role: row.role } });
   return outcome;
+}
+
+/** Verifies a collaborator PIN offline without changing the current operator (discount approval). */
+export async function verifyCollaboratorPin(collaboratorId: string, pin: string): Promise<PinOutcome> {
+  return (await checkPin(collaboratorId, pin)).outcome;
 }
 
 export function releaseOperator() {

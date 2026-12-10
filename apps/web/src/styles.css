@@ -20,3 +20,13 @@ button {
 button:disabled {
   cursor: not-allowed;
 }
+
+@media print {
+  header,
+  nav {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+}

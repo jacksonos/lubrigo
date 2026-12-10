@@ -46,6 +46,16 @@ export class Queues {
     });
   }
 
+  /** Like add(), but first drops a finished (failed/completed) job with the same id, which BullMQ would otherwise ignore. */
+  async requeue(topic: string, jobId: string, data: unknown) {
+    const job = await this.queue(topic).getJob(jobId);
+    if (job) {
+      const state = await job.getState();
+      if (state === 'failed' || state === 'completed') await job.remove();
+    }
+    await this.add(topic, jobId, data);
+  }
+
   async close() {
     await Promise.all([...this.queues.values()].map((q) => q.close().catch(() => {})));
     this.connection.disconnect();

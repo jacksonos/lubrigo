@@ -28,6 +28,12 @@ export type CommandDef<P> = {
   schema: z.ZodType<P>;
   cap: Capability;
   handle(tx: Tx, ctx: CommandCtx, payload: P): Promise<void>;
+  /**
+   * Runs in the outer transaction after `handle` was rolled back with a business rejection
+   * (not for scope/role/validation rejections). Use it for effects that must survive the
+   * rejection, e.g. consuming a SUNAT correlativo (ADR-003). Its failures never become 5xx.
+   */
+  onRejected?(tx: Tx, ctx: CommandCtx, payload: P, rejection: { code: string; detail: string }): Promise<void>;
 };
 
 const registry = new Map<string, CommandDef<unknown>>();

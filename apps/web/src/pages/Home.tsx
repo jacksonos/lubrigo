@@ -18,6 +18,13 @@ export const REJECT_LABEL: Record<string, string> = {
   DEVICE_REVOKED: 'Dispositivo revocado',
   NO_PRICE: 'Sin precio para el tipo de vehículo',
   SERIES_GAP: 'Correlativo fuera de orden',
+  PAYMENT_MISMATCH: 'Los pagos no coinciden con el total',
+  DOC_REQUIRED: 'El comprobante requiere documento del cliente',
+  DISCOUNT_NEEDS_APPROVAL: 'El descuento necesita aprobación',
+  CREDIT_LIMIT: 'Supera el límite de crédito',
+  CASH_SESSION_REQUIRED: 'No hay una caja abierta',
+  CASH_SESSION_OPEN: 'La caja ya está abierta',
+  NOT_PAID: 'La orden no tiene una venta registrada',
   INTERNAL_ERROR: 'Error interno (avisado al soporte)',
 };
 

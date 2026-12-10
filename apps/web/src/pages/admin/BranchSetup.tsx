@@ -15,6 +15,16 @@ export function BranchSetup() {
     'SELECT id, name, device_id FROM terminal WHERE branch_id = ? AND active = 1 ORDER BY name',
     [branchId ?? ''],
   );
+  const { data: series } = useQuery<{
+    id: string;
+    terminal_id: string;
+    doc_type: string;
+    code: string;
+    last_number: number;
+  }>(
+    'SELECT id, terminal_id, doc_type, code, last_number FROM document_series WHERE branch_id = ? AND active = 1 ORDER BY code',
+    [branchId ?? ''],
+  );
   const [bay, setBay] = useState({ name: '', kind: 'lube' });
   const [term, setTerm] = useState('');
   const [branchName, setBranchName] = useState('');
@@ -81,15 +91,18 @@ export function BranchSetup() {
           ) : (
             <ul className="mb-3 space-y-2">
               {terminals.map((t) => (
-                <li key={t.id} className="flex items-center justify-between text-sm">
-                  <span>
-                    {t.name} {t.device_id === deviceId() && <Badge tone="green">este dispositivo</Badge>}
-                  </span>
-                  {t.device_id !== deviceId() && (
-                    <Button size="sm" variant="secondary" onClick={() => bind.run(t.id)}>
-                      Usar en este dispositivo
-                    </Button>
-                  )}
+                <li key={t.id} className="space-y-1 text-sm">
+                  <div className="flex items-center justify-between">
+                    <span>
+                      {t.name} {t.device_id === deviceId() && <Badge tone="green">este dispositivo</Badge>}
+                    </span>
+                    {t.device_id !== deviceId() && (
+                      <Button size="sm" variant="secondary" onClick={() => bind.run(t.id)}>
+                        Usar en este dispositivo
+                      </Button>
+                    )}
+                  </div>
+                  <TerminalSeries terminalId={t.id} series={series.filter((x) => x.terminal_id === t.id)} />
                 </li>
               ))}
             </ul>
@@ -133,6 +146,72 @@ export function BranchSetup() {
           <p className="mt-2 text-xs text-slate-500">Vuelve a iniciar sesión para verla en el selector.</p>
         </Card>
       </div>
+    </div>
+  );
+}
+
+const DOC_LABEL: Record<string, string> = {
+  boleta: 'Boleta',
+  factura: 'Factura',
+  nc_b: 'NC boleta',
+  nc_f: 'NC factura',
+};
+
+function TerminalSeries({
+  terminalId,
+  series,
+}: {
+  terminalId: string;
+  series: { id: string; doc_type: string; code: string; last_number: number }[];
+}) {
+  const [docType, setDocType] = useState('boleta');
+  const [code, setCode] = useState('');
+  const add = useAction(async () => {
+    await api('/api/admin/series', { body: { terminalId, docType, code: code.trim().toUpperCase() }, branch: false });
+    setCode('');
+  }, errorMessage);
+  return (
+    <div className="rounded-lg bg-slate-50 p-2">
+      <div className="mb-2 flex flex-wrap gap-1" data-testid={`series-${terminalId}`}>
+        {series.length === 0 && <span className="text-xs text-slate-500">Sin series.</span>}
+        {series.map((x) => (
+          <Badge key={x.id} tone="slate">
+            {DOC_LABEL[x.doc_type] ?? x.doc_type} {x.code} (último {x.last_number})
+          </Badge>
+        ))}
+      </div>
+      <form
+        className="flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void add.run();
+        }}
+      >
+        <Select
+          value={docType}
+          onChange={(e) => setDocType(e.target.value)}
+          className="w-32"
+          data-testid="series-doc-type"
+        >
+          {Object.entries(DOC_LABEL).map(([v, l]) => (
+            <option key={v} value={v}>
+              {l}
+            </option>
+          ))}
+        </Select>
+        <Input
+          placeholder={docType === 'factura' || docType === 'nc_f' ? 'F001' : 'B001'}
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          required
+          className="w-24"
+          data-testid="series-code"
+        />
+        <Button type="submit" size="sm" disabled={add.busy} data-testid="series-add">
+          Crear serie
+        </Button>
+      </form>
+      <ErrorText error={add.error} />
     </div>
   );
 }

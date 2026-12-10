@@ -14,7 +14,7 @@ DECLARE
     'service_order', 'service_order_item', 'order_assignment', 'order_status_event', 'order_photo', 'item_consumption',
     'sale', 'sale_line', 'payment', 'cash_session', 'cash_movement', 'document_series', 'electronic_document',
     'product_presentation', 'stock_balance', 'stock_movement', 'stock_transfer', 'stock_transfer_line',
-    'supplier', 'customer_credit_line', 'attendance_event', 'shift', 'commission', 'commission_rule'
+    'supplier', 'customer_credit_line', 'account_receivable', 'attendance_event', 'shift', 'commission', 'commission_rule'
   ];
 BEGIN
   FOR t IN
@@ -124,7 +124,7 @@ REVOKE ALL ON FUNCTION tracking_find_order(text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION tracking_find_order(text) TO lubriflow_app;
 
 -- Orders outside the 30-day window (and closed) leave devices (supuesto OQ-007).
-GRANT UPDATE ON service_order, service_order_item, order_assignment, order_status_event, order_photo, item_consumption TO lubriflow_definer;
+GRANT SELECT, UPDATE ON service_order, service_order_item, order_assignment, order_status_event, order_photo, item_consumption TO lubriflow_definer;
 CREATE OR REPLACE FUNCTION orders_close_sync_window(p_days int)
 RETURNS int LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public AS $$
 DECLARE n int;
@@ -144,3 +144,16 @@ END $$;
 ALTER FUNCTION orders_close_sync_window(int) OWNER TO lubriflow_definer;
 REVOKE ALL ON FUNCTION orders_close_sync_window(int) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION orders_close_sync_window(int) TO lubriflow_app;
+
+-- SUNAT deadline monitor (supuesto OQ-013): pending documents across tenants close to the deadline.
+GRANT SELECT ON electronic_document TO lubriflow_definer;
+DROP FUNCTION IF EXISTS sunat_pending_documents();
+CREATE FUNCTION sunat_pending_documents()
+RETURNS TABLE (id uuid, tenant_id uuid, branch_id uuid, series text, number int, issue_ts timestamptz, sunat_status text, updated_at timestamptz)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT d.id, d.tenant_id, d.branch_id, d.series, d.number, d.issue_ts, d.sunat_status, d.updated_at
+  FROM electronic_document d WHERE d.sunat_status IN ('queued', 'sending', 'error')
+$$;
+ALTER FUNCTION sunat_pending_documents() OWNER TO lubriflow_definer;
+REVOKE ALL ON FUNCTION sunat_pending_documents() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION sunat_pending_documents() TO lubriflow_app;

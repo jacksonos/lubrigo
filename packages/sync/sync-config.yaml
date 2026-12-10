@@ -112,3 +112,40 @@ streams:
   item_consumptions:
     auto_subscribe: true
     query: SELECT * FROM item_consumption WHERE tenant_id = auth.parameter('tenant_id') AND branch_id IN auth.parameter('branch_ids') AND sync_active = true
+
+  # ---- F2: cash register, sales, electronic documents ----
+  document_series:
+    auto_subscribe: true
+    query: SELECT * FROM document_series WHERE tenant_id = auth.parameter('tenant_id') AND branch_id IN auth.parameter('branch_ids')
+
+  cash_sessions:
+    auto_subscribe: true
+    query: SELECT * FROM cash_session WHERE tenant_id = auth.parameter('tenant_id') AND branch_id IN auth.parameter('branch_ids') AND sync_active = true
+
+  cash_movements:
+    auto_subscribe: true
+    query: SELECT * FROM cash_movement WHERE tenant_id = auth.parameter('tenant_id') AND branch_id IN auth.parameter('branch_ids') AND sync_active = true
+
+  sales:
+    auto_subscribe: true
+    query: SELECT * FROM sale WHERE tenant_id = auth.parameter('tenant_id') AND branch_id IN auth.parameter('branch_ids') AND sync_active = true
+
+  sale_lines:
+    auto_subscribe: true
+    query: SELECT * FROM sale_line WHERE tenant_id = auth.parameter('tenant_id') AND branch_id IN auth.parameter('branch_ids') AND sync_active = true
+
+  payments:
+    auto_subscribe: true
+    query: SELECT * FROM payment WHERE tenant_id = auth.parameter('tenant_id') AND branch_id IN auth.parameter('branch_ids') AND sync_active = true
+
+  electronic_documents:
+    auto_subscribe: true
+    query: SELECT id, tenant_id, branch_id, terminal_id, sale_id, series_id, doc_type, series, number, issue_ts, customer_doc_type, customer_doc_number, customer_name, total_cents, base_cents, igv_cents, modifies_id, reason, sunat_status, provider_message, attempts, sent_at FROM electronic_document WHERE tenant_id = auth.parameter('tenant_id') AND branch_id IN auth.parameter('branch_ids') AND sync_active = true
+
+  credit_lines:
+    auto_subscribe: true
+    query: SELECT * FROM customer_credit_line WHERE tenant_id = auth.parameter('tenant_id')
+
+  receivables:
+    auto_subscribe: true
+    query: SELECT * FROM account_receivable WHERE tenant_id = auth.parameter('tenant_id') AND status = 'open'

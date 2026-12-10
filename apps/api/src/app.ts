@@ -11,6 +11,7 @@ import { catalogRoutes } from './modules/catalog/routes.ts';
 import { lookupRoutes } from './modules/lookup/routes.ts';
 import { fileRoutes } from './modules/files/routes.ts';
 import { trackingRoutes } from './modules/tracking/routes.ts';
+import { posRoutes } from './modules/pos/routes.ts';
 import './modules/index.ts';
 
 export function createApp(deps: Deps) {
@@ -38,6 +39,7 @@ export function createApp(deps: Deps) {
   app.route('/api/sync', syncRoutes);
   app.route('/api/admin', adminRoutes);
   app.route('/api/catalog', catalogRoutes);
+  app.route('/api/pos', posRoutes);
   app.route('/api/lookup', lookupRoutes);
   app.route('/api/files', fileRoutes);
   app.route('/api/public', trackingRoutes);

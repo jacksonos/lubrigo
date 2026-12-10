@@ -151,6 +151,23 @@ export async function processCommand(deps: Deps, claims: AccessClaims, raw: unkn
               data: { commandId: cmd.id, detail: c.detail },
             });
           }
+          if (def.onRejected) {
+            try {
+              await tx.transaction((sp) => def.onRejected!(sp, ctx, payload, c));
+            } catch (hookErr) {
+              console.error('onRejected failed', cmd.type, hookErr);
+              if (isTransient(hookErr)) throw new TransientDbError((hookErr as Error).message);
+              await tx.insert(alert).values({
+                id: uuidv7(),
+                tenantId: cmd.tenantId,
+                branchId: cmd.branchId,
+                kind: 'command_internal_error',
+                severity: 'critical',
+                message: `Error al registrar el rechazo de ${cmd.type}`,
+                data: { commandId: cmd.id, detail: (hookErr as Error)?.message ?? 'unknown' },
+              });
+            }
+          }
         }
       }
 

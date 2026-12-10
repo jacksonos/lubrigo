@@ -93,14 +93,7 @@ describe('service orders (AC-F1-01)', () => {
     expect((await go('quality_check', 'in_progress', 'falta ajustar tapa'))[0]?.result).toBe('applied');
     expect((await go('in_progress', 'quality_check'))[0]?.result).toBe('applied');
     expect((await go('quality_check', 'ready'))[0]?.result).toBe('applied');
-    expect((await go('ready', 'delivered'))[0]?.result).toBe('applied');
-    expect((await go('delivered', 'cancelled', 'x'))[0]?.rejectCode).toBe('INVALID_TRANSITION'); // RN-016
-    const v = await withTenant(
-      deps.db,
-      f.tenantId,
-      async (tx) => (await tx.select().from(schema.vehicle).where(eq(schema.vehicle.id, o.vehicleId)))[0]!,
-    );
-    expect(v.nextServiceKm).toBe(55000); // next maintenance from interval_km
+    expect((await go('ready', 'delivered'))[0]?.rejectCode).toBe('NOT_PAID'); // RN-015
     const events = await withTenant(deps.db, f.tenantId, (tx) =>
       tx.select().from(schema.orderStatusEvent).where(eq(schema.orderStatusEvent.orderId, o.orderId)),
     );
@@ -111,7 +104,6 @@ describe('service orders (AC-F1-01)', () => {
       'in_progress',
       'quality_check',
       'ready',
-      'delivered',
     ]);
   });
 

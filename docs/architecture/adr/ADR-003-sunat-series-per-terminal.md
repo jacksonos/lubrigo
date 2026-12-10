@@ -43,6 +43,12 @@ summary: 'Series SUNAT exclusivas por terminal para numerar comprobantes offline
 
 [Supuesto: OQ-013](../../roadmap/open-questions.md#oq-013): plazo de 3 días con alerta 24 h antes, boletas con envío individual, DNI desde S/ 700, el rechazo consume el correlativo y la corrección usa uno nuevo. Todos son configurables por tenant.
 
+## Venta rechazada por el servidor (decisión 2026-12-10)
+
+El terminal entrega el comprobante al cliente antes de sincronizar, así que su número ya existe en papel. Si la API rechaza la venta (pagos, documento, descuento, crédito, sesión), **el correlativo se consume igual**: se guarda un comprobante `voided` con el motivo y se crea una alerta crítica para que el MGR gestione la baja o la nota de crédito. Así la serie nunca queda bloqueada y el siguiente número del terminal sigue siendo válido.
+
+Una venta con hora del dispositivo anterior al cierre de su caja se acepta en esa sesión cerrada y genera una alerta de diferencia (la venta no se pierde).
+
 ## Alternativas consideradas
 
 | Alternativa                                            | Motivo para descartarla                                                      |

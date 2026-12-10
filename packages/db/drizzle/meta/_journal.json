@@ -22,6 +22,20 @@
       "when": 1796734433161,
       "tag": "0002_amusing_darkhawk",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796737114958,
+      "tag": "0003_rainy_joseph",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796912244284,
+      "tag": "0004_redundant_captain_britain",
+      "breakpoints": true
     }
   ]
 }
